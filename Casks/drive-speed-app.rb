@@ -1,8 +1,8 @@
 cask "drive-speed-app" do
   # Stage only the release checksum manifest. The formula installs and verifies
   # the app, and the shortcut follows its stable opt path across upgrades.
-  version "1.1.6"
-  sha256 "4daeb62dd676dadf711ed995fa6980194770a9d6ae72c0b6c147f9abad084c31"
+  version "1.2.0"
+  sha256 "5e7715824d5abefae26c98a086ffc69ebd5f45bdd7ec5149801c21a63694c458"
 
   url "https://github.com/guerrerocarlos/drive-speed/releases/download/v#{version}/SHA256SUMS.txt"
   name "Drive Speed"
