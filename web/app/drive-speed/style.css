@@ -1,0 +1,88 @@
+* { box-sizing: border-box }
+:root { color-scheme: dark; font: 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color: #f6f8ff; background: #0c0e13 }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 34px 20px; background: radial-gradient(ellipse at 50% 15%,#182131,transparent 70%) }
+main { width: min(100%,760px); min-width: 0 }
+header, footer, button, .settings, .location, footer span { display: flex; align-items: center }
+header { gap: 12px; padding: 0 4px 22px }
+h1 { margin: 0; font-size: 26px; letter-spacing: -.9px; font-weight: 650 }
+button, select { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0 }
+:disabled { cursor: default; opacity: .6 }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #6fbaff; outline-offset: 4px }
+button, a { transition: color .15s, background-color .15s, transform .15s }
+button:active:enabled { transform: scale(.97) }
+button[hidden] { display: none }
+svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+#info { margin-left: auto; gap: 6px; font-size: 14px; color: #b3bfd1; padding-block: 9px }
+#info:hover, a:hover, #clear:hover { color: white }
+section, dialog { border: 1px solid #ffffff20; background: linear-gradient(145deg,#20232c,#13161d 80%); border-radius: 28px; box-shadow: 0 22px 60px #0004 }
+section { padding: 30px 32px 24px; text-align: center }
+.settings { gap: 14px; text-align: left }
+.field { border: 1px solid #ffffff19; border-radius: 16px; background: #ffffff0a; height: 74px; padding: 0 16px }
+.location { flex: 1; min-width: 0; gap: 13px }
+.location svg { width: 29px; height: 29px; color: #c6cedd; stroke-width: 1.6 }
+.target { min-width: 0; flex: 1 }
+small { display: block; font-size: 13px; color: #abb5c5; margin-bottom: 4px }
+strong, select { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.3px }
+strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#choose { border-radius: 10px; padding: 10px 14px; background: #ffffff10; border: 1px solid #ffffff12; font-size: 14px; font-weight: 550; white-space: nowrap }
+#choose:hover:enabled, .size:hover { background: #ffffff19 }
+#clear, dialog button { font-size: 24px; color: #b4bdd0; padding: 3px }
+.size { display: flex; width: 25%; flex-direction: column; justify-content: center; position: relative; min-width: 115px }
+select { appearance: none; position: absolute; inset: 0; padding: 19px 16px 0; width: 100%; border-radius: inherit }
+.size small { transform: translateY(-10px); margin: 0 }
+.size svg { position: absolute; right: 15px; pointer-events: none }
+option { background: #272a34 }
+#support { color: #b9c4d6; font-size: 14px; line-height: 1.45; margin-bottom: 0 }
+.gauges { margin: 38px auto 15px; display: flex; justify-content: space-around; gap: 4%; max-width: 670px }
+.gauge { width: 46%; max-width: 300px }
+.gauge svg { width: 100%; height: auto; display: block; stroke: none; overflow: visible }
+.gauge text { text-anchor: middle; fill: #adb6c5; font-size: 13px; font-variant-numeric: tabular-nums }
+.gauge .caption { fill: currentColor; font-size: 19px; font-weight: 600 }
+.gauge .number { fill: #fafbff; font: 550 52px ui-rounded,"SF Pro Rounded",system-ui,sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -1.5px }
+.gauge .units { font-size: 16px; font-weight: 500 }
+#write { color: #ffaa60 }
+#read { color: #45e4cb }
+.arc { stroke-width: 12; stroke: currentColor; opacity: .16 }
+.active { opacity: 1; filter: drop-shadow(0 0 5px color-mix(in srgb,currentColor 26%,transparent)) }
+#run { margin: auto; background: linear-gradient(#339cff,#1073f4); border-radius: 40px; padding: 0 46px; height: 52px; min-width: 210px; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; letter-spacing: -.25px; box-shadow: inset 0 1px 1px #ffffff55,0 4px 24px #076dff22 }
+#run.running { background: linear-gradient(#ff6b68,#de4149) }
+#run:hover:enabled { filter: brightness(1.12) }
+#run svg { fill: white; stroke: white; stroke-width: 3 }
+#status { color: #b4bdcd; font-size: 14px; margin-top: 14px; line-height: 1.5; min-height: 21px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+#status.error { color: #ffac98 }
+#status.done { color: #63ddbc }
+footer { font-size: 13px; color: #99a5ba; margin: 21px 5px 0; gap: 12px; justify-content: space-between }
+footer span { gap: 6px }
+footer svg { width: 15px; height: 15px }
+a { color: inherit; text-decoration: none }
+dialog { width: min(92%,460px); padding: 25px 28px 14px; line-height: 1.5; color: #c3ccda }
+dialog::backdrop { background: #040609ac; backdrop-filter: blur(6px) }
+h2, b { color: white }
+h2 { margin: 0; font-size: 22px }
+dialog button { float: right; line-height: 1 }
+@media (max-width: 620px) {
+  body { padding: 22px 12px }
+  section { padding: 18px 12px; border-radius: 22px }
+  h1 { font-size: 22px }
+  header { gap: 8px; padding-bottom: 16px }
+  header img { width: 34px; height: 34px }
+  .settings { gap: 9px; position: relative; align-items: start }
+  .settings:has(#choose:not([hidden])) { padding-bottom: 51px }
+  .location { gap: 8px; height: 62px }
+  .location svg { display: none }
+  #choose { position: absolute; inset: auto 0 0; justify-content: center; width: 100%; height: 42px; font-size: 14px }
+  .field { padding-inline: 10px; border-radius: 12px }
+  .size { height: 62px; min-width: 100px }
+  .size svg { right: 7px; width: 15px }
+  select { padding-inline: 10px }
+  select, strong { font-size: 15px }
+  small { font-size: 12px }
+  .gauges { gap: 1%; margin: 29px auto 18px }
+  .gauge { width: 49.5% }
+  .gauge .units, .gauge text { font-size: 19px }
+  .gauge .caption { font-size: 23px }
+  #run { min-width: 180px; height: 46px; font-size: 16px }
+  #status, #info { font-size: 13px }
+  footer { flex-wrap: wrap; justify-content: center; gap: 12px 24px; text-align: center }
+  footer span:nth-child(2) { width: 100%; order: 1; line-height: 1.5 }
+}

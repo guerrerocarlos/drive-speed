@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0e13">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; worker-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'">
+  <title>Drive Speed • Read and write speed test</title>
+  <meta name="description" content="Test sequential read and write speeds in your browser. Choose a folder on an SSD, USB drive or SD card, or test browser storage. No uploads.">
+  <link rel="canonical" href="https://carlosguerrero.com/app/drive-speed">
+  <base href="/app/drive-speed/">
+  <link rel="icon" href="dial.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="dial.svg" alt="" width="40" height="40">
+      <h1>Drive Speed</h1>
+      <button id="info" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
+        How it works
+      </button>
+    </header>
+    <section aria-label="Speed test">
+      <div class="settings">
+        <div class="location field">
+          <svg viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8M5 13h14a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2Zm12 3h.1"/></svg>
+          <div class="target"><small>Test location</small><strong id="name">Browser storage</strong></div>
+          <button id="clear" hidden title="Switch to browser storage" aria-label="Switch to browser storage">×</button>
+          <button id="choose" hidden>Choose folder</button>
+        </div>
+        <label class="size field">
+          <small>Test size</small>
+          <select id="size">
+            <option value="64">64 MB</option>
+            <option value="256" selected>256 MB</option>
+            <option value="1000">1 GB</option>
+            <option value="4000">4 GB</option>
+            <option value="8000">8 GB</option>
+          </select>
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </label>
+      </div>
+      <p id="support" hidden></p>
+      <div class="gauges">
+        <div id="write" class="gauge"></div>
+        <div id="read" class="gauge"></div>
+      </div>
+      <button id="run" disabled>
+        <svg viewBox="0 0 24 24"><path d="M6 4 19 12 6 20Z"/></svg>
+        <span>Start test</span>
+      </button>
+      <div id="status" role="status">Writes and reads one temporary file</div>
+      <noscript>Enable JavaScript to run a test.</noscript>
+    </section>
+    <footer>
+      <span><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>No uploads</span>
+      <span>Browser and system caching can affect speeds.</span>
+      <a href="https://github.com/guerrerocarlos/drive-speed">GitHub ↗</a>
+    </footer>
+  </main>
+  <dialog aria-labelledby="help-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="help-title">How it works</h2>
+    <p><b>Choose a location.</b> Browser storage tests this site's private storage. To test a specific drive, use Chrome or Edge on desktop and choose a writable folder on that drive. An empty folder is ideal.</p>
+    <p><b>Start the test.</b> Drive Speed writes a temporary file, closes it, reads it back, then removes it. No file contents are uploaded. Leave this tab open until the test finishes or stops.</p>
+    <p><b>Read the gauges.</b> Both show average sequential speeds in decimal MB/s on the same scale. The browser and operating system may serve reads from memory. Results reflect the full browser storage path and can exceed the drive’s physical speed.</p>
+    <p>If the tab closes unexpectedly, look for a file named <code>drive-speed-….tmp</code> in the chosen folder.</p>
+  </dialog>
+</body>
+</html>

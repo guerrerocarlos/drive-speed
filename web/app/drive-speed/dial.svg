@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="dial">
+      <stop stop-color="#2e9dff"/><stop offset=".42" stop-color="#42e9c2"/><stop offset=".7" stop-color="#ffe378"/><stop offset="1" stop-color="#ff7a3d"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="46" height="46" rx="12" fill="#202734" stroke="#394254"/>
+  <path d="M9.6 34a16 16 0 1 1 28.8 0" fill="none" stroke="url(#dial)" stroke-width="3.3" stroke-linecap="round"/>
+  <path d="M22 25 33 17 26 29Z" fill="white"/>
+  <circle cx="24" cy="27" r="3.4" fill="white"/>
+  <path d="M13 27h2m0-6 2 1m7-6v2m10 9h1m-17-9 1 1" stroke="#e0efff" stroke-linecap="round" stroke-width="1.4"/>
+</svg>

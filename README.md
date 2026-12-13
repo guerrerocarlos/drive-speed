@@ -1,0 +1,45 @@
+# Drive Speed
+
+[Open Drive Speed in your browser](https://carlosguerrero.com/app/drive-speed)
+
+Drive Speed measures sequential write and read throughput on macOS and in the browser. Both apps use temporary files and show live averages in MB/s.
+
+## Browser app
+
+Select **Choose folder** in desktop Chrome or Edge to test a writable folder on a specific drive. For a quick check, **Browser storage** uses the site's private filesystem on this device. The default web test is 256 MB. The benchmark runs locally in a worker and does not upload test data.
+
+Browser and operating system caches can make read speeds higher than physical drive speeds. Browser storage uses a synchronous file handle with a flush when available. Folder tests time the browser's writable stream through close, then read the saved file in chunks. The browser cannot request the same uncached I/O as the native app.
+
+Keep the tab open until the test finishes or stops so the app can clean up. After an unexpected interruption, check the selected folder for a leftover `drive-speed-<uuid>.tmp` file.
+
+### Run locally
+
+The browser app has no runtime dependencies. Run `python3 -m http.server 8177 --bind 127.0.0.1 --directory web` and open [localhost](http://127.0.0.1:8177/app/drive-speed/). With Node 22 and Chrome installed, run `cd web && npm ci && npm test` for the headless tests. They exercise both I/O paths in a temporary Chrome profile, simulating folder selection with a browser-managed directory.
+
+The [personal site](https://github.com/guerrerocarlos/carlosguerrero.com) publishes an unchanged copy of `web/app/drive-speed/` in `public/app/drive-speed/` via W7S.
+
+## Native macOS app
+
+Build the SwiftUI app on macOS 14 or later using the instructions below.
+
+Open **dist/Drive Speed.app**, select a drive and test size, and click **Start Test**. Press Space to start or stop. If a drive's root directory is protected, use **Choose Folder…** to select a writable folder on it. The startup volume entry uses your home folder.
+
+### How it works
+
+- Each run writes one temporary file, flushes it, then reads the same number of bytes. The default test writes 1 GB and reads 1 GB. Allow at least 32 MB of extra free space.
+- The worker transfers up to 4 MiB per operation using a page-aligned random buffer with a different offset in each page. It requests uncached I/O with `F_NOCACHE` and uses `F_FULLFSYNC` or, where unsupported, `fsync`.
+- Each gauge shows the average for its phase, in decimal MB/s. The final write rate includes the flush. Both gauges use the same automatically adjusted scale.
+- The app unlinks the file immediately when supported. Otherwise it retries deletion after closing it. Wait for completion or cancellation before ejecting a drive. A pending system I/O operation can delay cancellation.
+- These results include the filesystem, connection and any controller or server caching. A network share measures the entire path to the server. Use a larger sample and compare multiple runs for more stable results.
+
+### Build and test
+
+With Xcode and Swift 6 installed, run the following from the project directory.
+
+```sh
+swift test -c release
+./build.sh
+open "dist/Drive Speed.app"
+```
+
+The build script generates the icon and ad hoc signs the app for local use. The package has no external dependencies. Open `Package.swift` in Xcode to edit the project.
