@@ -6,7 +6,7 @@ Drive Speed measures sequential read and write throughput on Linux, macOS and in
 
 ## Install on Linux
 
-Select **Install for Linux** in the web app or download a native GTK build below. Run `uname -m` in a terminal if you’re unsure which processor you have.
+Select **Install .deb** in the web app or download a native GTK build below. Run `uname -m` in a terminal if you’re unsure which processor you have.
 
 | Processor | Debian or Ubuntu | Other Linux distributions with GTK 3 |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ To remove the shortcut, run `brew uninstall --cask guerrerocarlos/drive-speed/dr
 
 ## Browser app
 
-In Chrome or Edge, choose **Install app** on Windows. On Linux, choose **Install for Linux** and then **Install the web app instead**. The installed web app can run offline once its files have been cached. To apply an update, close all Drive Speed tabs and windows and reopen the app.
+In Chrome or Edge, choose **Install app** on Windows. On Linux, choose **Install .deb** and then **Install the web app instead**. The installed web app can run offline once its files have been cached. To apply an update, close all Drive Speed tabs and windows and reopen the app.
 
 Select **Choose folder** in desktop Chrome or Edge to test a writable folder on a specific drive. For a quick check, **Browser storage** uses the site's private filesystem on this device. The default web write size is 256 MB. The benchmark runs locally in a worker and does not upload test data.
 

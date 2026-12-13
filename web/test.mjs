@@ -192,15 +192,38 @@ async function testInstall(browser, url) {
       assert.ok(await install.isHidden());
     } else {
       const linux = platform === "Linux";
-      assert.equal(await install.innerText(), linux ? "Install for Linux" : "Install app");
+      assert.equal(await install.innerText(), linux ? "Install .deb" : "Install app");
       if (linux) {
+        const menu = page.locator("#linux-install");
+        assert.ok(await menu.isHidden());
         await install.click();
-        const links = await page.locator("#linux-install a").evaluateAll(nodes => nodes.map(a => a.href));
+        assert.ok(await menu.isVisible());
+        assert.equal(await install.getAttribute("aria-expanded"), "true");
+        const trigger = await install.boundingBox();
+        const panel = await menu.boundingBox();
+        assert.ok(panel.y >= trigger.y + trigger.height && panel.y - trigger.y - trigger.height < 12);
+        const links = await menu.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
         for (const arch of ["amd64", "arm64"]) {
           for (const format of ["deb", "tar.gz"]) {
             assert.ok(links.includes(`https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-${arch}.${format}`));
           }
         }
+        if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/linux.png" });
+        await page.keyboard.press("Tab");
+        assert.ok(await menu.locator("a").first().evaluate(el => el === document.activeElement));
+        await page.keyboard.press("Escape");
+        assert.ok(await menu.isHidden());
+        assert.ok(await install.evaluate(el => el === document.activeElement));
+        await install.click();
+        await page.locator("h1").click();
+        assert.equal(await install.getAttribute("aria-expanded"), "false");
+        await page.setViewportSize({ width: 360, height: 740 });
+        await install.click();
+        const narrow = await menu.boundingBox();
+        assert.ok(narrow.x >= 0 && narrow.x + narrow.width <= 360);
+        await install.click();
+        assert.ok(await menu.isHidden());
+        await install.click();
       }
       const webInstall = linux ? page.locator("#install-web") : install;
       await webInstall.click();

@@ -60,7 +60,6 @@ function setupWeb(trigger) {
     dialog.close();
   });
   trigger.onclick = async () => {
-    trigger.closest("dialog")?.close();
     if (!prompt) return dialog.showModal();
     const event = prompt;
     prompt = null;
@@ -74,6 +73,40 @@ function setupWeb(trigger) {
   prepareOffline();
 }
 
+function setupLinux() {
+  const control = byId("install-control");
+  const menu = byId("linux-install");
+  button.querySelector("span").textContent = "Install .deb";
+  button.setAttribute("aria-controls", menu.id);
+  function show(open) {
+    menu.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  }
+  show(false);
+  button.onclick = () => show(menu.hidden);
+  const dismiss = event => {
+    if (!menu.hidden && !control.contains(event.target)) show(false);
+  };
+  document.addEventListener("click", dismiss);
+  document.addEventListener("focusin", dismiss);
+  document.addEventListener("keydown", event => {
+    if (!menu.hidden && event.key === "Escape") {
+      show(false);
+      button.focus();
+    }
+  });
+  menu.addEventListener("click", event => {
+    if (event.target.closest("a, button")) {
+      show(false);
+      button.focus();
+    }
+  }, true);
+  if ("serviceWorker" in navigator) {
+    byId("install-web").hidden = false;
+    setupWeb(byId("install-web"));
+  }
+}
+
 const platform = navigator.userAgentData?.platform || navigator.platform;
 const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|CrOS/i.test(navigator.userAgent);
 const mac = /^Mac/i.test(platform) && navigator.maxTouchPoints <= 1;
@@ -83,12 +116,6 @@ if (!mobile && (mac || linux || desktopWeb)) {
   button.hidden = display.matches;
   display.addEventListener("change", () => { button.hidden = display.matches; });
   if (mac) setupMac();
-  else if (linux) {
-    button.querySelector("span").textContent = "Install for Linux";
-    button.onclick = () => byId("linux-install").showModal();
-    if ("serviceWorker" in navigator) {
-      byId("install-web").hidden = false;
-      setupWeb(byId("install-web"));
-    }
-  } else setupWeb(button);
+  else if (linux) setupLinux();
+  else setupWeb(button);
 }
