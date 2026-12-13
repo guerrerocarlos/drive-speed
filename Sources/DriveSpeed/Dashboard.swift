@@ -2,7 +2,8 @@ import SwiftUI
 import DriveSpeedCore
 
 struct Dashboard: View {
-    @State private var model = TestModel()
+    let model: TestModel
+    @Bindable var updater: AppUpdater
     @State private var info = false
 
     var body: some View {
@@ -31,6 +32,15 @@ struct Dashboard: View {
                                              Color(red: 0.068, green: 0.074, blue: 0.093)],
                                    startPoint: .top, endPoint: .bottom))
         .padding(.top, -32)
+        .sheet(isPresented: $updater.showing) {
+            UpdateSheet(updater: updater, testing: model.running)
+        }
+        .task {
+            while !Task.isCancelled {
+                if !model.running && !updater.showing { await updater.check() }
+                do { try await Task.sleep(for: .seconds(3600)) } catch { break }
+            }
+        }
         .task(id: model.destination) {
             model.capacity = ""
             model.reset()
@@ -53,28 +63,48 @@ struct Dashboard: View {
             .font(.system(size: 14, weight: .semibold))
             .frame(maxWidth: .infinity)
             .overlay(alignment: .trailing) {
-                Button { info.toggle() } label: {
-                    Image(systemName: "info.circle").font(.system(size: 16))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
-                .focusEffectDisabled()
-                .accessibilityLabel("About the speed test")
-                .popover(isPresented: $info, arrowEdge: .bottom) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Sequential speed test").font(.headline)
-                        Text("Drive Speed writes a temporary file, flushes it to storage, then reads it back. The file is removed automatically.")
-                        Text("Gauges show average megabytes per second and share a scale that adjusts to the results. Drive and network caches can affect speeds.")
-                        Text("Choose a larger test for a longer sample.").foregroundStyle(.secondary)
+                HStack(spacing: 12) {
+                    if let version = updater.available {
+                        Button { updater.showing = true } label: {
+                            Label("New Version \(version.description)", systemImage: "arrow.down.circle.fill")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 10)
+                                .frame(height: 24)
+                                .background(Color.blue.gradient, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .focusEffectDisabled()
+                        .disabled(model.running)
+                        .help(model.running ? "Finish the speed test to update" : "View update details")
                     }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: 272)
-                    .padding(18)
+                    infoButton
                 }
                 .padding(.trailing, 20)
             }
             .frame(height: 36)
             .padding(.bottom, 14)
+    }
+
+    private var infoButton: some View {
+        Button { info.toggle() } label: {
+            Image(systemName: "info.circle").font(.system(size: 16))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .focusEffectDisabled()
+        .accessibilityLabel("About the speed test")
+        .popover(isPresented: $info, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Sequential speed test").font(.headline)
+                Text("Drive Speed writes a temporary file, flushes it to storage, then reads it back. The file is removed automatically.")
+                Text("Gauges show average megabytes per second and share a scale that adjusts to the results. Drive and network caches can affect speeds.")
+                Text("Choose a larger test for a longer sample.").foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(width: 272)
+            .padding(18)
+        }
     }
 
     private var driveMenu: some View {
@@ -147,7 +177,7 @@ struct Dashboard: View {
         }
         .buttonStyle(.plain)
         .keyboardShortcut(.space, modifiers: [])
-        .disabled(model.stopping || (model.disconnected && !model.running))
+        .disabled(updater.showing || model.stopping || (model.disconnected && !model.running))
     }
 
     @ViewBuilder private var status: some View {

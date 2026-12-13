@@ -18,7 +18,13 @@ drive-speed
 
 Homebrew builds the latest main branch locally and installs a launcher named `drive-speed`. In Finder, use Go to Folder to open the path printed by `brew --prefix drive-speed`. The app uses an ad hoc signature. It is not Developer ID signed or notarized by Apple.
 
-To update, quit the app and run
+### Updates
+
+From version 1.1.0, Drive Speed checks the public GitHub Releases API at launch and hourly while idle. Choose **Drive Speed → Check for Updates…** to check immediately. A newer stable version adds a **New Version X.X.X** button to the window. Checks need no GitHub login and send no benchmark results or drive names.
+
+For a Homebrew installation, click the button and choose **Install & Relaunch**. Drive Speed runs a targeted Homebrew upgrade in the background. It checks the new bundle’s identity, version and signature before launching it and closing the old window. The formula builds the latest main branch, which may include changes after the announced release. Updates wait until your benchmark finishes and never install without your action.
+
+Standalone copies show Homebrew setup instructions. To update an older Homebrew copy or troubleshoot a failed upgrade, quit the app and run
 
 ```sh
 brew update

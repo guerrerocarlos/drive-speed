@@ -5,14 +5,21 @@ import DriveSpeedCore
 struct DriveSpeedApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
+    @State private var updater = AppUpdater()
+    @State private var model = TestModel()
+
     var body: some Scene {
         Window("Drive Speed", id: "main") {
-            Dashboard()
+            Dashboard(model: model, updater: updater)
                 .preferredColorScheme(.dark)
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { updater.showCheck() }
+                    .disabled(model.running || updater.showing || updater.current.isEmpty)
+            }
             CommandGroup(replacing: .newItem) {}
         }
     }
