@@ -44,7 +44,7 @@ Use `sudo make -C linux install` for a local installation under `/usr/local`. Ru
 
 Select **Install for Apple Silicon** in the web app, or use the command below. You need an Apple Silicon Mac with macOS 14 or later and [Homebrew](https://brew.sh/).
 
-Quit any running copy of Drive Speed. Run this command in Terminal and review the [cask](https://github.com/guerrerocarlos/homebrew-tap/blob/main/Casks/drive-speed-app.rb) and [formula](https://github.com/guerrerocarlos/homebrew-tap/blob/main/Formula/drive-speed.rb) if Homebrew asks for trust.
+Run this command in Terminal and review the [cask](https://github.com/guerrerocarlos/homebrew-tap/blob/main/Casks/drive-speed-app.rb) and [formula](https://github.com/guerrerocarlos/homebrew-tap/blob/main/Formula/drive-speed.rb) if Homebrew asks for trust.
 
 ```sh
 brew install guerrerocarlos/tap/drive-speed guerrerocarlos/tap/drive-speed-app

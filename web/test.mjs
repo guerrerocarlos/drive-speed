@@ -174,6 +174,7 @@ async function testInstall(browser, url) {
       assert.equal(await install.innerText(), "Install for Apple Silicon");
       await install.click();
       assert.ok(await page.locator("#brew").isVisible());
+      assert.doesNotMatch(await page.locator("#brew").innerText(), /\bquit\b/i);
       const guide = await page.locator("#brew").textContent();
       assert.match(guide, /adds Drive Speed to Applications/);
       assert.match(guide, /brew upgrade guerrerocarlos\/tap\/drive-speed/);
