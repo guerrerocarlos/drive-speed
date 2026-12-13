@@ -6,7 +6,7 @@ class DriveSpeed < Formula
   depends_on macos: :sonoma
 
   def install
-    system "/bin/bash", "build.sh"
+    system "/bin/bash", "build.sh", *std_swift_args
     prefix.install "dist/Drive Speed.app"
     (bin/"drive-speed").write <<~SH
       #!/bin/bash

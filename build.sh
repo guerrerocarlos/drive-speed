@@ -2,7 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 source Scripts/version.sh
-swift build -c release
+if [[ $# == 0 ]]; then set -- -c release; fi
+swift build "$@"
 app="dist/Drive Speed.app"
 icons=".build/DriveSpeed.iconset"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$icons"
