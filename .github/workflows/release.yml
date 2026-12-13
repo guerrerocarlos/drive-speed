@@ -127,7 +127,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: main
-      - name: Pin the published archive in the Homebrew formula
+      - name: Pin the release in the Homebrew formula and cask
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -140,6 +140,13 @@ jobs:
           (cd dist && sha256sum --check --ignore-missing SHA256SUMS.txt)
           checksum="$(sha256sum "dist/$archive" | cut -d' ' -f1)"
           formula=Formula/drive-speed.rb
+          cask=Casks/drive-speed-app.rb
+          manifest_checksum="$(sha256sum dist/SHA256SUMS.txt | cut -d' ' -f1)"
+          sed -i -E \
+            -e "s|^  version .*|  version \"$version\"|" \
+            -e "s|^  sha256 .*|  sha256 \"$manifest_checksum\"|" "$cask"
+          grep -Fq "sha256 \"$manifest_checksum\"" "$cask"
+          grep -Fq "version \"$version\"" "$cask"
           sed -i -E \
             -e "s|^  url .*|  url \"https://github.com/guerrerocarlos/drive-speed/releases/download/$tag/$archive\"|" \
             -e "s|^  version .*|  version \"$version\"|" \
@@ -147,8 +154,33 @@ jobs:
           grep -Fq "/$tag/$archive\"" "$formula"
           grep -Fq "sha256 \"$checksum\"" "$formula"
           grep -Fq "version \"$version\"" "$formula"
-          if git diff --quiet -- "$formula"; then exit 0; fi
+          if git diff --quiet -- "$formula" "$cask"; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update Homebrew binary to $tag" -- "$formula"
+          git commit -m "Update Homebrew binary and Applications shortcut to $tag" -- "$formula" "$cask"
           git push origin HEAD:main
+
+  test-install:
+    needs: homebrew
+    if: "!cancelled() && needs.homebrew.result == 'success'"
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - name: Install from the public tap and verify the Applications icon
+        run: |
+          set -euo pipefail
+          brew update
+          brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git
+          formula=guerrerocarlos/drive-speed/drive-speed
+          cask=guerrerocarlos/drive-speed/drive-speed-app
+          brew trust --formula "$formula"
+          brew trust --cask "$cask"
+          brew install --cask "$cask"
+          icon="/Applications/Drive Speed.app"
+          test -L "$icon"
+          test "$icon" -ef "$(brew --prefix)/opt/drive-speed/Drive Speed.app"
+          test -s "$icon/Contents/Resources/DriveSpeed.icns"
+          command -v drive-speed
+          brew test "$formula"
+          brew uninstall --cask "$cask"
+          test ! -L "$icon"

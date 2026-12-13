@@ -132,13 +132,14 @@ async function testInstall(browser, url) {
       await install.click();
       assert.ok(await page.locator("#brew").isVisible());
       const guide = await page.locator("#brew").textContent();
+      assert.match(guide, /adds Drive Speed to Applications/);
       assert.match(guide, /brew upgrade guerrerocarlos\/drive-speed\/drive-speed/);
       assert.doesNotMatch(guide, /--fetch-HEAD|Swift 6|xcode-select/);
       assert.doesNotMatch(await page.locator("#brew").innerText(), /\.dmg/i);
       await page.click("#copy");
       assert.equal(await page.evaluate(() => window.copied), [
         "brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git",
-        "brew install guerrerocarlos/drive-speed/drive-speed",
+        "brew install --cask guerrerocarlos/drive-speed/drive-speed-app",
         "drive-speed",
       ].join("\n"));
       if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/brew.png" });

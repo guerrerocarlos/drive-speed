@@ -23,7 +23,8 @@ class DriveSpeed < Formula
   def caveats
     <<~EOS
       Run drive-speed to launch the app.
-      You can also open "#{opt_prefix}/Drive Speed.app" in Finder.
+      To add the Applications icon, install the companion cask once:
+        brew install --cask guerrerocarlos/drive-speed/drive-speed-app
       Quit Drive Speed before updating with brew upgrade #{full_name}.
     EOS
   end

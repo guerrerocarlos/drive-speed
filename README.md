@@ -8,15 +8,17 @@ Drive Speed measures sequential write and read throughput on macOS and in the br
 
 Select **Install for Apple Silicon** in the web app, or use the commands below. You need an Apple Silicon Mac with macOS 14 or later and [Homebrew](https://brew.sh/).
 
-Quit any running copy of Drive Speed. Run these commands in Terminal and review the [formula](Formula/drive-speed.rb) if Homebrew asks for trust.
+Quit any running copy of Drive Speed. Run these commands in Terminal and review the [cask](Casks/drive-speed-app.rb) and [formula](Formula/drive-speed.rb) if Homebrew asks for trust.
 
 ```sh
 brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git
-brew install guerrerocarlos/drive-speed/drive-speed
+brew install --cask guerrerocarlos/drive-speed/drive-speed-app
 drive-speed
 ```
 
-Homebrew downloads the prebuilt Apple Silicon app from GitHub Releases, verifies its SHA-256 checksum and installs a launcher named `drive-speed`. In Finder, use Go to Folder to open the path printed by `brew --prefix drive-speed`. The app uses an ad hoc signature. It is not Developer ID signed or notarized by Apple.
+Open **Drive Speed** in Applications or run `drive-speed` in Terminal. The cask installs the prebuilt Apple Silicon app through the formula and creates a shortcut that follows Homebrew upgrades. It respects Homebrew’s `--appdir` option and leaves existing apps in place. Homebrew verifies the release checksum. The app is ad hoc signed and has no Developer ID signature or Apple notarization.
+
+Already installed the formula? Run `brew update` and then the cask install command above to add the icon. Installing the formula alone provides the app and Terminal launcher without the Applications shortcut.
 
 ### Updates
 
@@ -31,7 +33,7 @@ brew update
 brew upgrade guerrerocarlos/drive-speed/drive-speed
 ```
 
-To remove it, run `brew uninstall guerrerocarlos/drive-speed/drive-speed`.
+To remove the shortcut, run `brew uninstall --cask guerrerocarlos/drive-speed/drive-speed-app`. Homebrew may also remove the formula if it was installed only as a dependency. If the app remains installed, run `brew uninstall guerrerocarlos/drive-speed/drive-speed`.
 
 ## Browser app
 
@@ -77,4 +79,4 @@ The build script generates the icon and ad hoc signs the app for local use. The 
 
 ## Releases
 
-Bump `VERSION` (major.minor.patch) on main to trigger [Release Drive Speed](.github/workflows/release.yml). The workflow runs Swift and browser tests, builds a disk image and a Homebrew archive from the same Apple Silicon app and publishes a [GitHub release](https://github.com/guerrerocarlos/drive-speed/releases/latest) with a changelog and SHA-256 checksums. After publishing, the workflow updates the version, download URL and archive checksum in the Homebrew formula on main. Use the manual workflow to retry an unpublished version. Existing tags are skipped. For local packaging, run `./build.sh && Scripts/package-macos.sh`.
+Bump `VERSION` (major.minor.patch) on main to trigger [Release Drive Speed](.github/workflows/release.yml). The workflow runs Swift and browser tests, builds a disk image and a Homebrew archive from the same Apple Silicon app and publishes a [GitHub release](https://github.com/guerrerocarlos/drive-speed/releases/latest) with a changelog and SHA-256 checksums. After publishing, the workflow updates the Homebrew formula and cask on main and tests installation on a clean Mac runner. Use the manual workflow to retry an unpublished version. Existing tags are skipped. For local packaging, run `./build.sh && Scripts/package-macos.sh`.
