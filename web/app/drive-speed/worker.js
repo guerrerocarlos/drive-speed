@@ -42,17 +42,25 @@ async function benchmark(folder, size) {
     if (error.name !== "NotFoundError") throw error;
   }
   const block = new Uint8Array(4 * 1024 * 1024);
-  for (let i = 0; i < block.length; i += 65536) {
-    crypto.getRandomValues(block.subarray(i, i + 65536));
+  function randomize() {
+    for (let i = 0; i < block.length; i += 65536) {
+      crypto.getRandomValues(block.subarray(i, i + 65536));
+    }
   }
+  randomize();
   checkStop();
   const file = await directory.getFileHandle(filename, { create: true });
   try {
     const sync = !folder && file.createSyncAccessHandle;
     if (!sync && !file.createWritable) throw new Error("This browser cannot write files. Try desktop Chrome or Edge.");
-    const write = await transfer(file, size, block, sync, "write");
-    const read = await transfer(file, size, block, sync, "read");
-    return (write + read) / 1000;
+    const start = performance.now();
+    const readSize = Math.min(size, 64e6);
+    await transfer(file, readSize, block, sync, "prepare");
+    await transfer(file, readSize, block, sync, "read");
+    checkStop();
+    randomize();
+    await transfer(file, size, block, sync, "write");
+    return (performance.now() - start) / 1000;
   } finally {
     try {
       await directory.removeEntry(filename);
@@ -64,7 +72,7 @@ async function benchmark(folder, size) {
 
 async function transfer(file, size, block, sync, phase) {
   checkStop();
-  const writing = phase === "write";
+  const writing = phase !== "read";
   const access = sync ? await file.createSyncAccessHandle() : null;
   const stream = !sync && writing ? await file.createWritable() : null;
   const snapshot = !sync && !writing ? await file.getFile() : null;
@@ -77,8 +85,11 @@ async function transfer(file, size, block, sync, phase) {
   function report(final) {
     last = performance.now();
     const ms = Math.max(0.01, last - start);
-    postMessage({ type: "sample", phase, bytes, speed: bytes / ms / 1000, final });
-    return ms;
+    if (phase === "prepare") {
+      postMessage({ type: "preparing", bytes, size });
+    } else {
+      postMessage({ type: "sample", phase, bytes, size, speed: bytes / ms / 1000, final });
+    }
   }
 
   try {
@@ -114,7 +125,7 @@ async function transfer(file, size, block, sync, phase) {
     if (stream) await stream.close();
     closed = true;
     checkStop();
-    return report(true);
+    report(true);
   } finally {
     if (!closed) {
       if (access) access.close();

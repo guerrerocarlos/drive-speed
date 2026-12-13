@@ -47,7 +47,27 @@ async function test(page, url) {
     errors.push(m.text());
   });
   page.setDefaultTimeout(12000);
+  await page.addInitScript(() => {
+    window.samples = [];
+    window.Worker = class extends Worker {
+      constructor(...args) {
+        super(...args);
+        this.addEventListener("message", ({ data }) => {
+          if (data.type === "preparing" || data.type === "sample") window.samples.push(data);
+        });
+      }
+    };
+  });
   await page.goto(url);
+  const version = (await readFile(new URL("../VERSION", import.meta.url), "utf8")).trim();
+  assert.equal(await page.locator("#version").innerText(), "v" + version);
+  assert.deepEqual(await page.locator(".gauge .caption").allTextContents(), ["Read", "Write"]);
+  async function checkOrder(writeSize) {
+    const samples = await page.evaluate(() => window.samples.splice(0));
+    assert.equal(samples[0].type, "preparing");
+    assert.deepEqual(samples.filter(s => s.final).map(s => [s.phase, s.bytes]), [["read", 64e6], ["write", writeSize]]);
+    assert.ok(samples.findIndex(s => s.phase === "write") > samples.findIndex(s => s.phase === "read" && s.final));
+  }
   const status = page.locator("#status");
   const start = page.locator("#run");
   const capture = async name => {
@@ -62,6 +82,7 @@ async function test(page, url) {
   assert.match(await status.innerText(), /Test complete/);
   const rates = await page.locator(".number").allTextContents();
   assert.ok(rates.length === 2 && rates.every(n => Number(n) > 0));
+  await checkOrder(64e6);
   console.log("Browser storage MB/s", rates);
   await capture("results");
   assert.deepEqual(await page.evaluate(async () => {
@@ -81,8 +102,10 @@ async function test(page, url) {
   });
   await page.click("#choose");
   await page.getByText("Test drive", {exact:true}).waitFor();
+  await page.selectOption("#size", "256");
   await start.click();
   await status.filter({ hasText: "Test complete" }).waitFor();
+  await checkOrder(256e6);
   console.log("Folder stream MB/s", await page.locator(".number").allTextContents());
   await page.selectOption("#size", "1000");
   await start.click();
@@ -104,8 +127,8 @@ async function test(page, url) {
   await page.evaluate(() => {
     window.Worker = class {
       postMessage() {
-        for (const [phase, speed] of [["write", 2000], ["read", 6400]]) {
-          this.onmessage({ data: { type: "sample", phase, speed, bytes: 64e6 } });
+        for (const [phase, speed] of [["read", 2000], ["write", 6400]]) {
+          this.onmessage({ data: { type: "sample", phase, speed, bytes: 64e6, size: 64e6 } });
         }
         this.onmessage({ data: { type: "done", elapsed: 1 } });
       }

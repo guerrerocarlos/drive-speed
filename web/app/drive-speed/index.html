@@ -27,6 +27,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
         <span>Install app</span>
       </button>
+      <span id="version">v1.1.5</span>
     </header>
     <section aria-label="Speed test">
       <div class="settings">
@@ -37,7 +38,7 @@
           <button id="choose" hidden>Choose folder</button>
         </div>
         <label class="size field">
-          <small>Test size</small>
+          <small>Write size</small>
           <select id="size">
             <option value="64">64 MB</option>
             <option value="256" selected>256 MB</option>
@@ -50,14 +51,14 @@
       </div>
       <p id="support" hidden></p>
       <div class="gauges">
-        <div id="write" class="gauge"></div>
         <div id="read" class="gauge"></div>
+        <div id="write" class="gauge"></div>
       </div>
       <button id="run" disabled>
         <svg viewBox="0 0 24 24"><path d="M6 4 19 12 6 20Z"/></svg>
         <span>Start test</span>
       </button>
-      <div id="status" role="status">Writes and reads one temporary file</div>
+      <div id="status" role="status">Reads 64 MB, then writes 256 MB</div>
       <noscript>Enable JavaScript to run a test.</noscript>
     </section>
     <footer>
@@ -70,7 +71,7 @@
     <form method="dialog"><button aria-label="Close">×</button></form>
     <h2 id="help-title">How it works</h2>
     <p><b>Choose a location.</b> Browser storage tests this site's private storage. To test a specific drive, use Chrome or Edge on desktop and choose a writable folder on that drive. An empty folder is ideal.</p>
-    <p><b>Start the test.</b> Drive Speed writes a temporary file, closes it, reads it back, then removes it. No file contents are uploaded. Leave this tab open until the test finishes or stops.</p>
+    <p><b>Start the test.</b> Drive Speed prepares a 64 MB temporary file, measures read speed, then measures writes at the selected size. The app excludes preparation from both speeds and removes the file afterward. No file contents are uploaded. Leave this tab open until the test finishes or stops.</p>
     <p><b>Read the gauges.</b> Both gauges run from 0 to 4,000 MB/s. The numbers show the full average speed even above 4,000 MB/s. The browser and operating system may serve reads from memory. Results reflect the full browser storage path and can exceed the drive’s physical speed.</p>
     <p>If the tab closes unexpectedly, look for a file named <code>drive-speed-….tmp</code> in the chosen folder.</p>
   </dialog>

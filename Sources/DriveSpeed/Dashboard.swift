@@ -16,8 +16,8 @@ struct Dashboard: View {
             .disabled(model.running)
             .padding(.horizontal, 30)
             HStack(spacing: 68) {
-                SpeedGauge(writing: true, speed: model.write?.megabytesPerSecond)
                 SpeedGauge(writing: false, speed: model.read?.megabytesPerSecond)
+                SpeedGauge(writing: true, speed: model.write?.megabytesPerSecond)
             }
             .padding(.top, 37)
             action
@@ -78,6 +78,12 @@ struct Dashboard: View {
                         .disabled(model.running)
                         .help(model.running ? "Finish the speed test to update" : "View update details")
                     }
+                    if !updater.current.isEmpty {
+                        Text("v\(updater.current)")
+                            .font(.system(size: 12, weight: .medium).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel("Installed version \(updater.current)")
+                    }
                     infoButton
                 }
                 .padding(.trailing, 20)
@@ -97,9 +103,9 @@ struct Dashboard: View {
         .popover(isPresented: $info, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Sequential speed test").font(.headline)
-                Text("Drive Speed writes a temporary file, flushes it to storage, then reads it back. The file is removed automatically.")
+                Text("Drive Speed prepares a 64 MB temporary file, measures read speed, then measures writes at the selected size. Preparation is excluded from both speeds. The file is removed automatically.")
                 Text("Both gauges run from 0 to 4,000 MB/s. The numbers show the full average speed even above 4,000 MB/s. Drive and network caches can affect speeds.")
-                Text("Choose a larger test for a longer sample.").foregroundStyle(.secondary)
+                Text("Choose a larger write size for a longer sample.").foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(width: 272)
@@ -151,7 +157,7 @@ struct Dashboard: View {
             }
         } label: {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Test size").foregroundStyle(.secondary).font(.system(size: 12))
+                Text("Write size").foregroundStyle(.secondary).font(.system(size: 12))
                 Text(formatBytes(model.size)).font(.system(size: 15, weight: .semibold))
             }
             .pickerLabel()
@@ -160,7 +166,7 @@ struct Dashboard: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Test size")
+        .accessibilityLabel("Write size")
         .accessibilityValue(formatBytes(model.size))
     }
 
@@ -184,16 +190,22 @@ struct Dashboard: View {
         if model.stopping {
             Text("Stopping…")
         } else if model.running {
-            let reading = model.write?.complete == true
-            let sample = reading ? model.read : model.write
-            Text("\(reading ? "Reading" : "Writing") \(formatBytes(sample?.bytes ?? 0)) of \(formatBytes(model.size))")
-                .monospacedDigit()
+            let readSize = Benchmark.readSize(for: model.size)
+            Group {
+                if model.read?.complete == true {
+                    Text("Writing \(formatBytes(model.write?.bytes ?? 0)) of \(formatBytes(model.size))")
+                } else if model.preparedBytes < readSize && model.read == nil {
+                    Text("Preparing read test · \(formatBytes(model.preparedBytes)) of \(formatBytes(readSize))")
+                } else {
+                    Text("Reading \(formatBytes(model.read?.bytes ?? 0)) of \(formatBytes(readSize))")
+                }
+            }
+            .monospacedDigit()
         } else if let result = model.result {
             if result.cacheBypass {
                 HStack(spacing: 5) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.mint)
-                    let elapsed = result.write.seconds + result.read.seconds
-                    Text("Test complete in \(elapsed, specifier: "%.2f") s")
+                    Text("Test complete in \(result.elapsed, specifier: "%.2f") s")
                 }
             } else {
                 Label("Test complete. Caching may increase reported speeds.", systemImage: "exclamationmark.triangle")
@@ -201,7 +213,7 @@ struct Dashboard: View {
         } else if model.stopped {
             Text("Test stopped")
         } else {
-            Text("Writes and reads a temporary file")
+            Text("Reads 64 MB, then writes \(formatBytes(model.size))")
         }
     }
 }

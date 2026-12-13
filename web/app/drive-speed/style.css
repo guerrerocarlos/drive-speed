@@ -12,6 +12,7 @@ button, a { transition: color .15s, background-color .15s, transform .15s }
 button:active:enabled { transform: scale(.97) }
 button[hidden] { display: none }
 svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+#version { font-size: 13px; font-variant-numeric: tabular-nums; color: #abb5c5 }
 #info { margin-left: auto; gap: 6px; font-size: 14px; color: #b3bfd1; padding-block: 9px }
 #info:hover, a:hover, #clear:hover { color: white }
 section, dialog { border: 1px solid #ffffff20; background: linear-gradient(145deg,#20232c,#13161d 80%); border-radius: 28px; box-shadow: 0 22px 60px #0004 }
@@ -96,6 +97,7 @@ dialog summary { cursor: pointer; color: white }
 #offline { color: #81d9c7 }
 @media (max-width: 620px) {
   header { flex-wrap: wrap }
-  #install { width: 100%; justify-content: center; margin-top: 6px }
+  #info { font-size: 0; gap: 0; padding: 8px }
+  #install { order: 1; width: 100%; justify-content: center; margin-top: 6px }
   #brew { padding: 18px }
 }

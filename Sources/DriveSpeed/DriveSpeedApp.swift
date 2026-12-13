@@ -59,6 +59,7 @@ final class TestModel {
     var capacity = ""
     var size = 1_000_000_000
     static let sizes = [64_000_000, 256_000_000, 1_000_000_000, 4_000_000_000, 8_000_000_000]
+    var preparedBytes = 0
     var write: SpeedSample?
     var read: SpeedSample?
     var result: BenchmarkResult?
@@ -101,6 +102,7 @@ final class TestModel {
     }
 
     func reset() {
+        preparedBytes = 0
         write = nil
         read = nil
         result = nil
@@ -122,7 +124,12 @@ final class TestModel {
         let url = destination.url
         let bytes = size
         let task = Task.detached(priority: .userInitiated) {
-            try Benchmark.run(in: url, bytes: bytes) { sample in
+            try Benchmark.run(in: url, bytes: bytes, preparing: { count in
+                Task { @MainActor in
+                    guard self.runID == id, self.running else { return }
+                    self.preparedBytes = count
+                }
+            }) { sample in
                 Task { @MainActor in
                     guard self.runID == id, self.running else { return }
                     if sample.phase == .write { self.write = sample }

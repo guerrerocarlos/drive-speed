@@ -58,7 +58,7 @@ function reset() {
   gauges.write(0);
   gauges.read(0);
   status.className = "";
-  status.textContent = "Writes and reads one temporary file";
+  status.textContent = "Reads 64 MB, then writes " + size.selectedOptions[0].textContent;
 }
 
 function controls() {
@@ -102,11 +102,11 @@ function finish(message, state) {
 }
 
 function handleMessage({ data }) {
-  if (data.type === "sample") {
-    gauges[data.phase](data.speed);
+  if (data.type === "preparing" || data.type === "sample") {
+    if (data.type === "sample") gauges[data.phase](data.speed);
     if (!run.disabled) {
-      const verb = data.phase === "write" ? "Writing" : "Reading";
-      status.textContent = verb + " · " + Math.floor(data.bytes / 1e6) + " of " + size.value + " MB";
+      const verb = data.type === "preparing" ? "Preparing read test" : data.phase === "read" ? "Reading" : "Writing";
+      status.textContent = verb + " · " + Math.floor(data.bytes / 1e6) + " of " + data.size / 1e6 + " MB";
     }
   } else if (data.type === "done") {
     finish("Test complete in " + data.elapsed.toFixed(2) + " s", "done");
@@ -125,7 +125,7 @@ run.onclick = () => {
     return;
   }
   reset();
-  status.textContent = "Preparing test…";
+  status.textContent = "Preparing read test…";
   try {
     worker = new Worker("worker.js");
     worker.onmessage = handleMessage;
