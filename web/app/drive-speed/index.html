@@ -80,9 +80,9 @@
     <p>The native app can request uncached drive access. <a href="https://brew.sh/" target="_blank" rel="noopener noreferrer">Homebrew</a> downloads the latest Apple Silicon release and verifies its checksum.</p>
     <p>Requires an Apple Silicon Mac with macOS 14 or later. The installer adds Drive Speed to Applications. No local build is needed.</p>
     <h3>Install and launch</h3>
-    <p>Quit any running copy of Drive Speed. Paste these commands into Terminal. If Homebrew asks for trust, review the <a href="https://github.com/guerrerocarlos/drive-speed/blob/main/Casks/drive-speed-app.rb" target="_blank" rel="noopener noreferrer">cask</a> and <a href="https://github.com/guerrerocarlos/drive-speed/blob/main/Formula/drive-speed.rb" target="_blank" rel="noopener noreferrer">formula</a> before approving.</p>
+    <p>Quit any running copy of Drive Speed. Paste these commands into Terminal. Homebrew may ask twice for trust. Review the <a href="https://github.com/guerrerocarlos/drive-speed/blob/main/Casks/drive-speed-app.rb" target="_blank" rel="noopener noreferrer">cask</a> and <a href="https://github.com/guerrerocarlos/drive-speed/blob/main/Formula/drive-speed.rb" target="_blank" rel="noopener noreferrer">formula</a> before approving.</p>
     <pre id="commands">brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git
-brew install --cask guerrerocarlos/drive-speed/drive-speed-app
+brew install guerrerocarlos/drive-speed/drive-speed guerrerocarlos/drive-speed/drive-speed-app
 drive-speed</pre>
     <button id="copy">Copy commands</button>
     <p>The app uses an ad hoc signature. It has no Developer ID signature or Apple notarization.</p>

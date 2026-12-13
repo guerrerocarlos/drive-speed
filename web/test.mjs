@@ -139,7 +139,7 @@ async function testInstall(browser, url) {
       await page.click("#copy");
       assert.equal(await page.evaluate(() => window.copied), [
         "brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git",
-        "brew install --cask guerrerocarlos/drive-speed/drive-speed-app",
+        "brew install guerrerocarlos/drive-speed/drive-speed guerrerocarlos/drive-speed/drive-speed-app",
         "drive-speed",
       ].join("\n"));
       if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/brew.png" });

@@ -12,13 +12,13 @@ Quit any running copy of Drive Speed. Run these commands in Terminal and review 
 
 ```sh
 brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git
-brew install --cask guerrerocarlos/drive-speed/drive-speed-app
+brew install guerrerocarlos/drive-speed/drive-speed guerrerocarlos/drive-speed/drive-speed-app
 drive-speed
 ```
 
 Open **Drive Speed** in Applications or run `drive-speed` in Terminal. The cask installs the prebuilt Apple Silicon app through the formula and creates a shortcut that follows Homebrew upgrades. It respects Homebrew’s `--appdir` option and leaves existing apps in place. Homebrew verifies the release checksum. The app is ad hoc signed and has no Developer ID signature or Apple notarization.
 
-Already installed the formula? Run `brew update` and then the cask install command above to add the icon. Installing the formula alone provides the app and Terminal launcher without the Applications shortcut.
+Already installed the formula? Run `brew update` and then the install command above to add the icon. Installing the formula alone provides the app and Terminal launcher without the Applications shortcut.
 
 ### Updates
 

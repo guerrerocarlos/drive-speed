@@ -175,7 +175,7 @@ jobs:
           cask=guerrerocarlos/drive-speed/drive-speed-app
           brew trust --formula "$formula"
           brew trust --cask "$cask"
-          brew install --cask "$cask"
+          brew install "$formula" "$cask"
           icon="/Applications/Drive Speed.app"
           test -L "$icon"
           test "$icon" -ef "$(brew --prefix)/opt/drive-speed/Drive Speed.app"

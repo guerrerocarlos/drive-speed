@@ -143,7 +143,7 @@ struct UpdateSheet: View {
     private var manualCommands: String? {
         guard updater.available != nil else { return nil }
         if updater.homebrew == nil {
-            return "brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git\nbrew install --cask guerrerocarlos/drive-speed/drive-speed-app\ndrive-speed"
+            return "brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git\nbrew install guerrerocarlos/drive-speed/drive-speed guerrerocarlos/drive-speed/drive-speed-app\ndrive-speed"
         }
         return updater.error == nil ? nil : "brew update\nbrew upgrade \(HomebrewInstallation.formula)"
     }
