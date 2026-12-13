@@ -44,17 +44,17 @@ Use `sudo make -C linux install` for a local installation under `/usr/local`. Ru
 
 Select **Install for Apple Silicon** in the web app, or use the command below. You need an Apple Silicon Mac with macOS 14 or later and [Homebrew](https://brew.sh/).
 
-Run this command in Terminal and review the [cask](https://github.com/guerrerocarlos/homebrew-tap/blob/main/Casks/drive-speed-app.rb) and [formula](https://github.com/guerrerocarlos/homebrew-tap/blob/main/Formula/drive-speed.rb) if Homebrew asks for trust.
+Run this command in Terminal and review the [formula](https://github.com/guerrerocarlos/homebrew-tap/blob/main/Formula/drive-speed.rb) if Homebrew asks for trust.
 
 ```sh
-brew install guerrerocarlos/tap/drive-speed guerrerocarlos/tap/drive-speed-app
+brew install guerrerocarlos/tap/drive-speed && drive-speed
 ```
 
-Open **Drive Speed** in Applications or run `drive-speed` in Terminal. The cask installs the prebuilt Apple Silicon app through the formula and creates a shortcut that follows Homebrew upgrades. It respects Homebrew’s `--appdir` option and leaves existing apps in place. Homebrew verifies the release checksum. The app is ad hoc signed and has no Developer ID signature or Apple notarization.
+Homebrew downloads and verifies the prebuilt app, then `drive-speed` opens it. Starting with 1.2.1, the Homebrew app creates a shortcut in `/Applications` on first launch. If that folder isn’t writable, it uses `~/Applications`. The shortcut follows upgrades. Existing apps and shortcuts stay in place. The app uses an ad hoc signature and has no Apple notarization.
 
-If you used the previous app-specific tap, follow the [one-time migration instructions](https://github.com/guerrerocarlos/homebrew-tap#moving-from-an-older-tap) before upgrading.
+Already have the shortcut cask? Keep it installed. It still manages your shortcut, including a custom `--appdir`. If you used the previous app-specific tap, follow the [one-time migration instructions](https://github.com/guerrerocarlos/homebrew-tap#moving-from-an-older-tap) before upgrading.
 
-Already installed the formula? Run `brew update` and then the install command above to add the icon. Installing the formula alone provides the app and Terminal launcher without the Applications shortcut.
+To restore a missing icon, run `drive-speed` and choose **Drive Speed → Add to Applications**. If you remove the shortcut, the app respects that choice on later launches.
 
 ### Updates
 
@@ -69,7 +69,7 @@ brew update
 brew upgrade guerrerocarlos/tap/drive-speed
 ```
 
-To remove the shortcut, run `brew uninstall --cask guerrerocarlos/tap/drive-speed-app`. Homebrew may also remove the formula if it was installed only as a dependency. If the app remains installed, run `brew uninstall guerrerocarlos/tap/drive-speed`.
+To uninstall, quit Drive Speed, move the app-created shortcut to the Trash and run `brew uninstall guerrerocarlos/tap/drive-speed`. Homebrew cannot remove a shortcut the app created. If you installed the older shortcut cask, run `brew uninstall --cask guerrerocarlos/tap/drive-speed-app` first. Homebrew may remove the formula automatically if it was installed only as a dependency.
 
 ## Browser app
 

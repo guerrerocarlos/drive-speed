@@ -43,7 +43,7 @@
           <a href="https://github.com/guerrerocarlos/drive-speed/releases/latest">Release notes and checksums ↗</a>
         </div>
       </div>
-      <span id="version">v1.2.0</span>
+      <span id="version">v1.2.1</span>
     </header>
     <section aria-label="Speed test">
       <div class="settings">
@@ -95,14 +95,14 @@
     <form method="dialog"><button aria-label="Close">×</button></form>
     <h2 id="brew-title">Install Drive Speed on Mac</h2>
     <p>The native app can request uncached drive access. <a href="https://brew.sh/" target="_blank" rel="noopener noreferrer">Homebrew</a> downloads the latest Apple Silicon release and verifies its checksum.</p>
-    <p>Requires an Apple Silicon Mac with macOS 14 or later. The installer adds Drive Speed to Applications. No local build is needed.</p>
+    <p>Requires an Apple Silicon Mac with macOS 14 or later. On first launch, Drive Speed adds a shortcut to Applications. If you can’t write there, it uses your home folder’s Applications directory.</p>
     <h3>Install with Homebrew</h3>
-    <p>Paste this command into Terminal and press Return. Homebrew may ask twice for trust. Review the <a href="https://github.com/guerrerocarlos/homebrew-tap/blob/main/Casks/drive-speed-app.rb" target="_blank" rel="noopener noreferrer">cask</a> and <a href="https://github.com/guerrerocarlos/homebrew-tap/blob/main/Formula/drive-speed.rb" target="_blank" rel="noopener noreferrer">formula</a> before approving.</p>
-    <pre id="commands">brew install guerrerocarlos/tap/drive-speed guerrerocarlos/tap/drive-speed-app</pre>
+    <p>Paste this command into Terminal and press Return to install and open Drive Speed. If Homebrew asks for trust, review the <a href="https://github.com/guerrerocarlos/homebrew-tap/blob/main/Formula/drive-speed.rb" target="_blank" rel="noopener noreferrer">formula</a> before approving.</p>
+    <pre id="commands">brew install guerrerocarlos/tap/drive-speed &amp;&amp; drive-speed</pre>
     <button id="copy">Copy command</button>
     <p>The app uses an ad hoc signature. It has no Developer ID signature or Apple notarization.</p>
     <details><summary>Update Drive Speed</summary>
-      <p>Missing the Applications icon? Run <code>brew update</code>, then use the install command above. An existing app in Applications will stay in place.</p>
+      <p>Missing the icon? Run <code>drive-speed</code> in Terminal and choose <b>Drive Speed → Add to Applications</b>. Existing apps and shortcuts stay in place.</p>
       <p>Choose <b>Drive Speed → Check for Updates…</b> and select <b>Install &amp; Relaunch</b>. For older installs, including <code>--HEAD</code>, quit the app and run these commands once.</p>
       <pre>brew update
 brew upgrade guerrerocarlos/tap/drive-speed</pre>

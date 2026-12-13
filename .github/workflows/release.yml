@@ -118,7 +118,7 @@ jobs:
           {
             echo 'On Linux, download the native GTK app for x86-64 (amd64) or ARM64. Install the .deb on Ubuntu or Debian. On other distributions with GTK 3, extract the Linux archive and run `bin/drive-speed`.'
             echo
-            echo 'On macOS, [install with Homebrew](https://carlosguerrero.com/app/drive-speed) to download the prebuilt Apple Silicon app. If you installed with `--HEAD`, quit Drive Speed and run `brew update && brew upgrade guerrerocarlos/tap/drive-speed` once. The app is ad hoc signed and has no Developer ID signature or Apple notarization.'
+            echo 'On macOS, [install with Homebrew](https://carlosguerrero.com/app/drive-speed) to download the prebuilt Apple Silicon app. Run `drive-speed` once to create the Applications shortcut. Existing shortcut casks still work. If you installed with `--HEAD`, quit Drive Speed and run `brew update && brew upgrade guerrerocarlos/tap/drive-speed` once. The app is ad hoc signed and has no Developer ID signature or Apple notarization.'
             echo
             echo '## Changes'
             git log --no-merges --format='- %s (%h)' "${previous:+$previous..}HEAD"

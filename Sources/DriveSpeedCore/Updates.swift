@@ -50,8 +50,9 @@ public struct ReleaseVersion: Comparable, Sendable, CustomStringConvertible {
 public struct HomebrewInstallation: Sendable {
     public static let formula = "guerrerocarlos/tap/drive-speed"
     static let arguments = ["upgrade", formula]
-    private static let tap = "guerrerocarlos/drive-speed"
+    private static let taps = ["guerrerocarlos/tap", "guerrerocarlos/drive-speed"]
     private let prefix: URL
+    private let bundle: URL
 
     public init?(app: URL) {
         let resolved = app.resolvingSymlinksInPath()
@@ -61,6 +62,7 @@ public struct HomebrewInstallation: Sendable {
               FileManager.default.isExecutableFile(atPath: root.appending(path: "bin/brew").path),
               Self.isManaged(resolved, prefix: root) else { return nil }
         prefix = root
+        bundle = resolved
     }
 
     static func isManaged(_ app: URL, prefix: URL) -> Bool {
@@ -70,7 +72,11 @@ public struct HomebrewInstallation: Sendable {
               keg.deletingLastPathComponent().path == prefix.appending(path: "Cellar/drive-speed").path,
               let data = try? Data(contentsOf: keg.appending(path: "INSTALL_RECEIPT.json")),
               let receipt = try? JSONDecoder().decode(Receipt.self, from: data) else { return false }
-        return receipt.source.tap == tap && receipt.source.spec == "stable"
+        return taps.contains(receipt.source.tap) && receipt.source.spec == "stable"
+    }
+
+    public func addToApplications(automatic: Bool) throws -> URL? {
+        try ApplicationsShortcut(prefix: prefix, bundle: bundle).install(automatic: automatic)
     }
 
     private struct Receipt: Decodable {

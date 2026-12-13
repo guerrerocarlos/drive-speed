@@ -12,6 +12,7 @@ struct DriveSpeedApp: App {
         Window("Drive Speed", id: "main") {
             Dashboard(model: model, updater: updater)
                 .preferredColorScheme(.dark)
+                .task { await addToApplications(automatic: true) }
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
@@ -19,8 +20,35 @@ struct DriveSpeedApp: App {
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { updater.showCheck() }
                     .disabled(model.running || updater.showing || updater.current.isEmpty)
+                if updater.homebrew != nil {
+                    Button("Add to Applications") {
+                        Task { await addToApplications(automatic: false) }
+                    }
+                    .disabled(updater.installing)
+                }
             }
             CommandGroup(replacing: .newItem) {}
+        }
+    }
+
+    private func addToApplications(automatic: Bool) async {
+        guard let homebrew = updater.homebrew else { return }
+        do {
+            let link = try await Task.detached(priority: .utility) {
+                try homebrew.addToApplications(automatic: automatic)
+            }.value
+            if !automatic, let link {
+                NSWorkspace.shared.activateFileViewerSelecting([link])
+            }
+        } catch {
+            if automatic {
+                NSLog("Could not add Drive Speed to Applications: %@", error.localizedDescription)
+            } else {
+                let alert = NSAlert()
+                alert.messageText = "Couldn’t add Drive Speed to Applications"
+                alert.informativeText = error.localizedDescription
+                alert.runModal()
+            }
         }
     }
 }
