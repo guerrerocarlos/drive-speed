@@ -74,6 +74,7 @@ struct UpdateSheet: View {
     let updater: AppUpdater
     let testing: Bool
     @State private var copied = false
+    @FocusState private var releaseFocused: Bool
 
     private var title: String {
         if updater.installing { return "Updating Drive Speed…" }
@@ -114,6 +115,12 @@ struct UpdateSheet: View {
                             }
                         }
                         Link("View release on GitHub ↗", destination: URL(string: "https://github.com/guerrerocarlos/drive-speed/releases/latest")!)
+                            .focused($releaseFocused)
+                            .task {
+                                // Clear the sheet's automatic focus once, preserving later Tab navigation.
+                                await Task.yield()
+                                releaseFocused = false
+                            }
                     }
                 }
             }
