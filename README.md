@@ -6,7 +6,7 @@ Drive Speed measures sequential write and read throughput on macOS and in the br
 
 ## Install on macOS
 
-Select **Install with Homebrew** in the web app, or use the commands below. You need macOS 14 or later, [Homebrew](https://brew.sh/), and Swift 6 from Xcode or its Command Line Tools. If necessary, run `xcode-select --install` and complete the installation first.
+Select **Install for Apple Silicon** in the web app, or use the commands below. You need macOS 14 or later, [Homebrew](https://brew.sh/), and Swift 6 from Xcode or its Command Line Tools. If necessary, run `xcode-select --install` and complete the installation first.
 
 Quit any running copy of Drive Speed. Run these commands in Terminal and review the [formula](Formula/drive-speed.rb) if Homebrew asks for trust.
 

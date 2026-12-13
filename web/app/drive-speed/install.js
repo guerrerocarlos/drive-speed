@@ -5,7 +5,7 @@ const display = matchMedia("(display-mode: standalone)");
 function setupMac() {
   const dialog = byId("brew");
   const copy = byId("copy");
-  button.querySelector("span").textContent = "Install with Homebrew";
+  button.querySelector("span").textContent = "Install for Apple Silicon";
   button.onclick = () => dialog.showModal();
   dialog.onclose = () => { copy.textContent = "Copy commands"; };
   copy.onclick = async () => {

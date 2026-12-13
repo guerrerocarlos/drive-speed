@@ -128,7 +128,7 @@ async function testInstall(browser, url) {
     await page.goto(url);
     const install = page.locator("#install");
     if (platform === "macOS") {
-      assert.equal(await install.innerText(), "Install with Homebrew");
+      assert.equal(await install.innerText(), "Install for Apple Silicon");
       await install.click();
       assert.ok(await page.locator("#brew").isVisible());
       assert.doesNotMatch(await page.locator("#brew").innerText(), /\.dmg/i);
