@@ -52,6 +52,8 @@ option { background: #272a34 }
 #status { color: #b4bdcd; font-size: 14px; margin-top: 14px; line-height: 1.5; min-height: 21px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
 #status.error { color: #ffac98 }
 #status.done { color: #63ddbc }
+#test-note { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid #ffffff17; color: #b9c4d6; font-size: 14px; line-height: 1.5; text-wrap: balance }
+#test-source { display: block; color: #e2e8f3 }
 footer { font-size: 13px; color: #99a5ba; margin: 21px 5px 0; gap: 12px; justify-content: space-between }
 footer span { gap: 6px }
 footer svg { width: 15px; height: 15px }
@@ -83,9 +85,8 @@ dialog form button { float: right; line-height: 1 }
   .gauge .units, .gauge text { font-size: 19px }
   .gauge .caption { font-size: 23px }
   #run { min-width: 180px; height: 46px; font-size: 16px }
-  #status, #info { font-size: 13px }
+  #status, #info, #test-note { font-size: 13px }
   footer { flex-wrap: wrap; justify-content: center; gap: 12px 24px; text-align: center }
-  footer span:nth-child(2) { width: 100%; order: 1; line-height: 1.5 }
 }
 #install, #copy { border-radius: 11px; gap: 7px; padding: 10px 14px; font-size: 14px; font-weight: 600; background: #338dfa22; color: #8fc6ff; border: 1px solid #4c9aff52 }
 #install:hover, #copy:hover { background: #338dfa38; color: white }

@@ -70,11 +70,19 @@ async function test(page, url) {
   }
   const status = page.locator("#status");
   const start = page.locator("#run");
+  const note = page.locator("#test-note");
+  async function checkNote(location) {
+    assert.ok(await note.isVisible());
+    assert.match(await note.innerText(), location);
+    assert.match(await note.innerText(), /cached in RAM/);
+    assert.equal(await start.getAttribute("aria-describedby"), "test-note");
+  }
   const capture = async name => {
     if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/" + name + ".png" });
   };
   const limits = page.locator(".gauge .limit");
   assert.deepEqual(await limits.allTextContents(), ["4,000", "4,000"]);
+  await checkNote(/private storage/);
   await capture("idle");
   await page.selectOption("#size", "64");
   await start.click();
@@ -83,6 +91,7 @@ async function test(page, url) {
   const rates = await page.locator(".number").allTextContents();
   assert.ok(rates.length === 2 && rates.every(n => Number(n) > 0));
   await checkOrder(64e6);
+  await checkNote(/private storage/);
   console.log("Browser storage MB/s", rates);
   await capture("results");
   assert.deepEqual(await page.evaluate(async () => {
@@ -102,6 +111,7 @@ async function test(page, url) {
   });
   await page.click("#choose");
   await page.getByText("Test drive", {exact:true}).waitFor();
+  await checkNote(/selected folder/);
   await page.selectOption("#size", "256");
   await start.click();
   await status.filter({ hasText: "Test complete" }).waitFor();
@@ -110,6 +120,7 @@ async function test(page, url) {
   await page.selectOption("#size", "1000");
   await start.click();
   await status.filter({ hasText: "Writing" }).waitFor();
+  await checkNote(/selected folder/);
   await start.click();
   await status.filter({ hasText: "Test stopped" }).waitFor();
   assert.deepEqual(await page.evaluate(async () => {
@@ -118,6 +129,7 @@ async function test(page, url) {
   }), ["keep.txt"]);
   await page.click("#clear");
   await page.getByText("Browser storage", {exact:true}).waitFor();
+  await checkNote(/private storage/);
   for (const width of [320, 390, 620, 768]) {
     await page.setViewportSize({ width, height: 720 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -145,6 +157,7 @@ async function test(page, url) {
   await page.reload();
   assert.ok(await page.locator("#choose").isHidden());
   assert.ok(await page.locator("#support").isVisible());
+  await checkNote(/private storage/);
   assert.deepEqual(errors, []);
   assert.equal(beacons.length, blocked);
   for (const request of beacons) {

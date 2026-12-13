@@ -73,6 +73,10 @@ function selectFolder(handle) {
   folder = handle;
   $("name").textContent = folder?.name || "Browser storage";
   $("name").title = $("name").textContent;
+  $("test-note").hidden = !folder && !hasStorage;
+  $("test-source").textContent = folder
+    ? "Your browser reads and writes a temporary file in the selected folder."
+    : "Your browser reads and writes a temporary file in this site’s private storage on your device.";
   clear.hidden = !folder || !hasStorage;
   choose.textContent = folder ? "Change folder" : "Choose folder";
   reset();
