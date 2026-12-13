@@ -1,0 +1,65 @@
+name: Linux desktop
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'linux/**'
+      - 'Scripts/package-linux.sh'
+      - '.github/workflows/linux.yml'
+  pull_request:
+    paths:
+      - 'linux/**'
+      - 'Scripts/package-linux.sh'
+      - '.github/workflows/linux.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install GTK build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev desktop-file-utils xvfb xauth
+      - name: Build and exercise the native dashboard
+        run: |
+          test "$(dpkg --print-architecture)" = "${{ matrix.arch }}"
+          make -C linux test CFLAGS="-O2 -Werror"
+      - name: Verify packaged installation and launcher
+        run: |
+          Scripts/package-linux.sh
+          sudo apt-get install -y ./dist/*.deb
+          test "$(dpkg-query -W -f='${Version}' drive-speed)" = "$(cat VERSION)"
+          desktop-file-validate /usr/share/applications/drive-speed.desktop
+          test -s /usr/share/icons/hicolor/scalable/apps/drive-speed.svg
+          cmp dist/linux/drive-speed "$(command -v drive-speed)"
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP"
+          cmp dist/linux/drive-speed "$RUNNER_TEMP/bin/drive-speed"
+          sudo apt-get remove -y drive-speed
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: linux-packages-${{ matrix.arch }}
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: linux-screenshots-${{ matrix.arch }}
+          path: dist/linux/*.png
+          if-no-files-found: error

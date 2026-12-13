@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Drive Speed
+Comment=Measure sequential read and write speeds
+Exec=drive-speed
+Icon=drive-speed
+Terminal=false
+Categories=Utility;GTK;
+Keywords=SSD;NVMe;USB;Disk;Benchmark;
