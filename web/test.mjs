@@ -176,15 +176,11 @@ async function testInstall(browser, url) {
       assert.ok(await page.locator("#brew").isVisible());
       const guide = await page.locator("#brew").textContent();
       assert.match(guide, /adds Drive Speed to Applications/);
-      assert.match(guide, /brew upgrade guerrerocarlos\/drive-speed\/drive-speed/);
+      assert.match(guide, /brew upgrade guerrerocarlos\/tap\/drive-speed/);
       assert.doesNotMatch(guide, /--fetch-HEAD|Swift 6|xcode-select/);
       assert.doesNotMatch(await page.locator("#brew").innerText(), /\.dmg/i);
       await page.click("#copy");
-      assert.equal(await page.evaluate(() => window.copied), [
-        "brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git",
-        "brew install guerrerocarlos/drive-speed/drive-speed guerrerocarlos/drive-speed/drive-speed-app",
-        "drive-speed",
-      ].join("\n"));
+      assert.equal(await page.evaluate(() => window.copied), "brew install guerrerocarlos/tap/drive-speed guerrerocarlos/tap/drive-speed-app");
       if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/brew.png" });
       await page.keyboard.press("Escape");
       assert.ok(await page.locator("#brew").isHidden());

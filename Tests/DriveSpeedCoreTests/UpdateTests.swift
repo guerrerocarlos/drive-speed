@@ -46,7 +46,7 @@ import Testing
     #expect(!HomebrewInstallation.isManaged(app, prefix: prefix))
     try receipt("guerrerocarlos/drive-speed")
     #expect(HomebrewInstallation.isManaged(app, prefix: prefix))
-    #expect(HomebrewInstallation.arguments == ["upgrade", "guerrerocarlos/drive-speed/drive-speed"])
+    #expect(HomebrewInstallation.arguments == ["upgrade", "guerrerocarlos/tap/drive-speed"])
 
     let minimum = ReleaseVersion("1.1.0")!
     func bundle(_ version: String, id: String = "local.drivespeed.app") throws {

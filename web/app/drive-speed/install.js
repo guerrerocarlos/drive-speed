@@ -7,7 +7,7 @@ function setupMac() {
   const copy = byId("copy");
   button.querySelector("span").textContent = "Install for Apple Silicon";
   button.onclick = () => dialog.showModal();
-  dialog.onclose = () => { copy.textContent = "Copy commands"; };
+  dialog.onclose = () => { copy.textContent = "Copy command"; };
   copy.onclick = async () => {
     const commands = byId("commands");
     try {

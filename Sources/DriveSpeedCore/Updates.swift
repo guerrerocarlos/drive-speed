@@ -48,7 +48,7 @@ public struct ReleaseVersion: Comparable, Sendable, CustomStringConvertible {
 }
 
 public struct HomebrewInstallation: Sendable {
-    public static let formula = "guerrerocarlos/drive-speed/drive-speed"
+    public static let formula = "guerrerocarlos/tap/drive-speed"
     static let arguments = ["upgrade", formula]
     private static let tap = "guerrerocarlos/drive-speed"
     private let prefix: URL
