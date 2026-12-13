@@ -171,10 +171,11 @@ async function testInstall(browser, url) {
     await page.goto(url);
     const install = page.locator("#install");
     if (platform === "macOS") {
-      assert.equal(await install.innerText(), "Install for Apple Silicon");
+      assert.equal(await install.innerText(), "Download for Apple Silicon");
       await install.click();
       assert.ok(await page.locator("#brew").isVisible());
       assert.doesNotMatch(await page.locator("#brew").innerText(), /\bquit\b/i);
+      assert.match(await page.locator("#brew-title").innerText(), /^Download /);
       const guide = await page.locator("#brew").textContent();
       assert.match(guide, /first launch, Drive Speed adds a shortcut to Applications/);
       assert.doesNotMatch(guide, /drive-speed-app|cask|twice for trust/);
@@ -191,7 +192,7 @@ async function testInstall(browser, url) {
       assert.ok(await install.isHidden());
     } else {
       const linux = platform === "Linux";
-      assert.equal(await install.innerText(), linux ? "Install .deb" : "Install app");
+      assert.equal(await install.innerText(), linux ? "Download .deb" : "Download app");
       if (linux) {
         const menu = page.locator("#linux-install");
         assert.ok(await menu.isHidden());
@@ -225,8 +226,10 @@ async function testInstall(browser, url) {
         await install.click();
       }
       const webInstall = linux ? page.locator("#install-web") : install;
+      if (linux) assert.equal(await webInstall.innerText(), "Download the web app instead");
       await webInstall.click();
       assert.ok(await page.locator("#web-install").isVisible());
+      assert.match(await page.locator("#web-title").innerText(), /^Download /);
       await page.locator("#offline").filter({ hasText: "ready to use offline" }).waitFor();
       await page.keyboard.press("Escape");
       await page.evaluate(() => {

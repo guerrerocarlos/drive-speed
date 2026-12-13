@@ -5,7 +5,7 @@ const display = matchMedia("(display-mode: standalone)");
 function setupMac() {
   const dialog = byId("brew");
   const copy = byId("copy");
-  button.querySelector("span").textContent = "Install for Apple Silicon";
+  button.querySelector("span").textContent = "Download for Apple Silicon";
   button.onclick = () => dialog.showModal();
   dialog.onclose = () => { copy.textContent = "Copy command"; };
   copy.onclick = async () => {
@@ -76,7 +76,7 @@ function setupWeb(trigger) {
 function setupLinux() {
   const control = byId("install-control");
   const menu = byId("linux-install");
-  button.querySelector("span").textContent = "Install .deb";
+  button.querySelector("span").textContent = "Download .deb";
   button.setAttribute("aria-controls", menu.id);
   function show(open) {
     menu.hidden = !open;

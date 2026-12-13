@@ -26,7 +26,7 @@
       <div id="install-control">
         <button id="install" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-          <span>Install app</span>
+          <span>Download app</span>
         </button>
         <div id="linux-install" hidden>
           <strong>Ubuntu &amp; Debian</strong>
@@ -39,7 +39,7 @@
               <a href="https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-arm64.tar.gz">ARM64</a>
             </div>
           </div>
-          <button id="install-web" hidden>Install the web app instead</button>
+          <button id="install-web" hidden>Download the web app instead</button>
           <a href="https://github.com/guerrerocarlos/drive-speed/releases/latest">Release notes and checksums ↗</a>
         </div>
       </div>
@@ -93,11 +93,11 @@
   </dialog>
   <dialog id="brew" aria-labelledby="brew-title">
     <form method="dialog"><button aria-label="Close">×</button></form>
-    <h2 id="brew-title">Install Drive Speed on Mac</h2>
+    <h2 id="brew-title">Download Drive Speed for Mac</h2>
     <p>The native app can request uncached drive access. <a href="https://brew.sh/" target="_blank" rel="noopener noreferrer">Homebrew</a> downloads the latest Apple Silicon release and verifies its checksum.</p>
     <p>Requires an Apple Silicon Mac with macOS 14 or later. On first launch, Drive Speed adds a shortcut to Applications. If you can’t write there, it uses your home folder’s Applications directory.</p>
-    <h3>Install with Homebrew</h3>
-    <p>Paste this command into Terminal and press Return to install and open Drive Speed. If Homebrew asks for trust, review the <a href="https://github.com/guerrerocarlos/homebrew-tap/blob/main/Formula/drive-speed.rb" target="_blank" rel="noopener noreferrer">formula</a> before approving.</p>
+    <h3>Download with Homebrew</h3>
+    <p>Paste this command into Terminal and press Return to download and open Drive Speed. If Homebrew asks for trust, review the <a href="https://github.com/guerrerocarlos/homebrew-tap/blob/main/Formula/drive-speed.rb" target="_blank" rel="noopener noreferrer">formula</a> before approving.</p>
     <pre id="commands">brew install guerrerocarlos/tap/drive-speed &amp;&amp; drive-speed</pre>
     <button id="copy">Copy command</button>
     <p>The app uses an ad hoc signature. It has no Developer ID signature or Apple notarization.</p>
@@ -110,7 +110,7 @@ brew upgrade guerrerocarlos/tap/drive-speed</pre>
   </dialog>
   <dialog id="web-install" aria-labelledby="web-title">
     <form method="dialog"><button aria-label="Close">×</button></form>
-    <h2 id="web-title">Install Drive Speed</h2>
+    <h2 id="web-title">Download Drive Speed</h2>
     <p>Open this page in Chrome or Edge. Click the install icon in the address bar or choose <b>Install Drive Speed</b> from the browser menu.</p>
     <p>The installed app runs the same browser test in its own window. If it's already installed, open it from your applications menu.</p>
     <p id="offline" role="status">Preparing offline access…</p>
