@@ -1,9 +1,9 @@
 class DriveSpeed < Formula
   desc "Measure sequential drive read and write speeds on macOS"
   homepage "https://github.com/guerrerocarlos/drive-speed"
-  url "https://github.com/guerrerocarlos/drive-speed/releases/download/v1.1.3/DriveSpeed-1.1.3-macos-arm64.tar.gz"
-  version "1.1.3"
-  sha256 "01f8acab3aec0f965b7c7a5fca9a4db1d0587dbfe38bc6269b80a34c24fcbdee"
+  url "https://github.com/guerrerocarlos/drive-speed/releases/download/v1.1.4/DriveSpeed-1.1.4-macos-arm64.tar.gz"
+  version "1.1.4"
+  sha256 "484e91d8a4653d6a40f320ef8f70261c6a6b7c120be95bc8cb974b792ba1850f"
   # Make the stable package supersede installations of the old HEAD-only formula.
   version_scheme 1
 
