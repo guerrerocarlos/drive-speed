@@ -49,7 +49,7 @@ public struct ReleaseVersion: Comparable, Sendable, CustomStringConvertible {
 
 public struct HomebrewInstallation: Sendable {
     public static let formula = "guerrerocarlos/drive-speed/drive-speed"
-    static let arguments = ["upgrade", "--fetch-HEAD", formula]
+    static let arguments = ["upgrade", formula]
     private static let tap = "guerrerocarlos/drive-speed"
     private let prefix: URL
 
@@ -66,11 +66,11 @@ public struct HomebrewInstallation: Sendable {
     static func isManaged(_ app: URL, prefix: URL) -> Bool {
         let keg = app.deletingLastPathComponent()
         guard app.lastPathComponent == "Drive Speed.app",
-              keg.lastPathComponent.hasPrefix("HEAD-"),
+              ReleaseVersion(keg.lastPathComponent) != nil,
               keg.deletingLastPathComponent().path == prefix.appending(path: "Cellar/drive-speed").path,
               let data = try? Data(contentsOf: keg.appending(path: "INSTALL_RECEIPT.json")),
               let receipt = try? JSONDecoder().decode(Receipt.self, from: data) else { return false }
-        return receipt.source.tap == tap && receipt.source.spec == "head"
+        return receipt.source.tap == tap && receipt.source.spec == "stable"
     }
 
     private struct Receipt: Decodable {
@@ -98,6 +98,7 @@ public struct HomebrewInstallation: Sendable {
               info["CFBundleIdentifier"] as? String == "local.drivespeed.app",
               info["CFBundleExecutable"] as? String == "DriveSpeed",
               let value = info["CFBundleShortVersionString"] as? String,
+              value == app.deletingLastPathComponent().lastPathComponent,
               let version = ReleaseVersion(value), version >= minimum,
               FileManager.default.isExecutableFile(atPath: app.appending(path: "Contents/MacOS/DriveSpeed").path)
         else { throw Failure.verification }
@@ -113,8 +114,14 @@ public struct HomebrewInstallation: Sendable {
         environment["HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK"] = "1"
         // Keep the running keg available until the replacement has launched.
         environment["HOMEBREW_NO_INSTALL_CLEANUP"] = "1"
-        guard try run(prefix.appending(path: "bin/brew"), Self.arguments, environment) else {
-            throw Failure.command
+        // Another instance or a terminal upgrade may already have installed it.
+        if (try? Self.verifiedCandidate(prefix: prefix, minimum: minimum)) == nil {
+            // Refresh the tap even if Homebrew's automatic update interval hasn't elapsed.
+            let brew = prefix.appending(path: "bin/brew")
+            guard try run(brew, ["update"], environment),
+                  try run(brew, Self.arguments, environment) else {
+                throw Failure.command
+            }
         }
         let app = try Self.verifiedCandidate(prefix: prefix, minimum: minimum)
         guard try run(URL(filePath: "/usr/bin/codesign"), ["--verify", "--deep", "--strict", app.path], environment)

@@ -32,7 +32,7 @@ struct Dashboard: View {
                                              Color(red: 0.068, green: 0.074, blue: 0.093)],
                                    startPoint: .top, endPoint: .bottom))
         .padding(.top, -32)
-        .sheet(isPresented: $updater.showing) {
+        .sheet(isPresented: $updater.showing, onDismiss: updater.sheetDismissed) {
             UpdateSheet(updater: updater, testing: model.running)
         }
         .task {

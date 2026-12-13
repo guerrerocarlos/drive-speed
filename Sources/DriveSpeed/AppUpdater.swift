@@ -10,6 +10,7 @@ final class AppUpdater {
     private(set) var checking = false
     private(set) var installing = false
     private(set) var error: String?
+    private var replacementLaunched = false
 
     func check() async {
         guard !checking, !installing, let installed = ReleaseVersion(current) else { return }
@@ -28,6 +29,11 @@ final class AppUpdater {
     func showCheck() {
         showing = true
         Task { await check() }
+    }
+
+    func sheetDismissed() {
+        // SwiftUI prevents termination while the progress sheet disallows dismissal.
+        if replacementLaunched { NSApp.terminate(nil) }
     }
 
     func install() {
@@ -53,7 +59,9 @@ final class AppUpdater {
                 guard launched.isFinishedLaunching, !launched.isTerminated else {
                     throw HomebrewInstallation.Failure.relaunch
                 }
-                NSApp.terminate(nil)
+                replacementLaunched = true
+                installing = false
+                showing = false
             } catch {
                 self.error = error.localizedDescription
                 installing = false
@@ -85,7 +93,7 @@ struct UpdateSheet: View {
             if updater.installing || updater.checking {
                 ProgressView().progressViewStyle(.linear)
                 if updater.installing {
-                    Text("Homebrew is building the latest source. Keep this window open. Drive Speed will reopen when the update is ready.")
+                    Text("Homebrew is downloading and verifying the update. Drive Speed will reopen when it’s ready.")
                 }
             } else {
                 if let error = updater.error { Text(error).foregroundStyle(.orange) }
@@ -93,7 +101,7 @@ struct UpdateSheet: View {
                     if updater.homebrew == nil {
                         Text("This copy is outside Homebrew. Quit Drive Speed, then run these commands in Terminal to install and open the Homebrew copy.")
                     } else if updater.error == nil {
-                        Text("Homebrew will build Drive Speed from the latest main branch and reopen it. This can include changes since the release.")
+                        Text("Homebrew will download the latest Apple Silicon release, verify its checksum, and install it. Drive Speed will then reopen.")
                     }
                 }
                 if updater.available != nil || updater.error != nil {
@@ -135,9 +143,9 @@ struct UpdateSheet: View {
     private var manualCommands: String? {
         guard updater.available != nil else { return nil }
         if updater.homebrew == nil {
-            return "brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git\nbrew install --HEAD \(HomebrewInstallation.formula)\ndrive-speed"
+            return "brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git\nbrew install \(HomebrewInstallation.formula)\ndrive-speed"
         }
-        return updater.error == nil ? nil : "brew update\nbrew upgrade --fetch-HEAD \(HomebrewInstallation.formula)"
+        return updater.error == nil ? nil : "brew update\nbrew upgrade \(HomebrewInstallation.formula)"
     }
 
     private func commands(_ text: String) -> some View {

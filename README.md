@@ -6,29 +6,29 @@ Drive Speed measures sequential write and read throughput on macOS and in the br
 
 ## Install on macOS
 
-Select **Install for Apple Silicon** in the web app, or use the commands below. You need macOS 14 or later, [Homebrew](https://brew.sh/), and Swift 6 from Xcode or its Command Line Tools. If necessary, run `xcode-select --install` and complete the installation first.
+Select **Install for Apple Silicon** in the web app, or use the commands below. You need an Apple Silicon Mac with macOS 14 or later and [Homebrew](https://brew.sh/).
 
 Quit any running copy of Drive Speed. Run these commands in Terminal and review the [formula](Formula/drive-speed.rb) if Homebrew asks for trust.
 
 ```sh
 brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git
-brew install --HEAD guerrerocarlos/drive-speed/drive-speed
+brew install guerrerocarlos/drive-speed/drive-speed
 drive-speed
 ```
 
-Homebrew builds the latest main branch locally and installs a launcher named `drive-speed`. In Finder, use Go to Folder to open the path printed by `brew --prefix drive-speed`. The app uses an ad hoc signature. It is not Developer ID signed or notarized by Apple.
+Homebrew downloads the prebuilt Apple Silicon app from GitHub Releases, verifies its SHA-256 checksum and installs a launcher named `drive-speed`. In Finder, use Go to Folder to open the path printed by `brew --prefix drive-speed`. The app uses an ad hoc signature. It is not Developer ID signed or notarized by Apple.
 
 ### Updates
 
 From version 1.1.0, Drive Speed checks the public GitHub Releases API at launch and hourly while idle. Choose **Drive Speed → Check for Updates…** to check immediately. A newer stable version adds a **New Version X.X.X** button to the window. Checks need no GitHub login and send no benchmark results or drive names.
 
-For a Homebrew installation, click the button and choose **Install & Relaunch**. Drive Speed runs a targeted Homebrew upgrade in the background. It checks the new bundle’s identity, version and signature before launching it and closing the old window. The formula builds the latest main branch, which may include changes after the announced release. Updates wait until your benchmark finishes and never install without your action.
+For a Homebrew installation, click the button and choose **Install & Relaunch**. Drive Speed runs a targeted Homebrew upgrade in the background. It checks the new bundle’s identity, version and signature before launching it and closing the old window. Updates wait until your benchmark finishes and never install without your action.
 
-Standalone copies show Homebrew setup instructions. To update an older Homebrew copy or troubleshoot a failed upgrade, quit the app and run
+Standalone copies show Homebrew setup instructions. If you originally installed with `--HEAD` or have version 1.1.0 or earlier, quit the app and run these commands once to switch to binary updates. The same commands also work for manual upgrades.
 
 ```sh
 brew update
-brew upgrade --fetch-HEAD guerrerocarlos/drive-speed/drive-speed
+brew upgrade guerrerocarlos/drive-speed/drive-speed
 ```
 
 To remove it, run `brew uninstall guerrerocarlos/drive-speed/drive-speed`.
@@ -77,4 +77,4 @@ The build script generates the icon and ad hoc signs the app for local use. The 
 
 ## Releases
 
-Bump `VERSION` (major.minor.patch) on main to trigger [Release Drive Speed](.github/workflows/release.yml). The workflow runs Swift and browser tests, builds an Apple silicon disk image and publishes a [GitHub release](https://github.com/guerrerocarlos/drive-speed/releases/latest) with a changelog and SHA-256 checksum. Use the manual workflow to retry an unpublished version. Existing tags are skipped. For local packaging, run `./build.sh && Scripts/package-macos.sh`.
+Bump `VERSION` (major.minor.patch) on main to trigger [Release Drive Speed](.github/workflows/release.yml). The workflow runs Swift and browser tests, builds a disk image and a Homebrew archive from the same Apple Silicon app and publishes a [GitHub release](https://github.com/guerrerocarlos/drive-speed/releases/latest) with a changelog and SHA-256 checksums. After publishing, the workflow updates the version, download URL and archive checksum in the Homebrew formula on main. Use the manual workflow to retry an unpublished version. Existing tags are skipped. For local packaging, run `./build.sh && Scripts/package-macos.sh`.

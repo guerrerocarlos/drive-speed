@@ -27,7 +27,7 @@ import Testing
 @Test func homebrewOwnershipAndRelaunchChecks() throws {
     let fm = FileManager.default
     let prefix = fm.temporaryDirectory.appending(path: UUID().uuidString).resolvingSymlinksInPath()
-    let keg = prefix.appending(path: "Cellar/drive-speed/HEAD-1234567")
+    let keg = prefix.appending(path: "Cellar/drive-speed/1.1.0")
     let app = keg.appending(path: "Drive Speed.app")
     let contents = app.appending(path: "Contents")
     try fm.createDirectory(at: contents.appending(path: "MacOS"), withIntermediateDirectories: true)
@@ -36,15 +36,17 @@ import Testing
     try fm.createSymbolicLink(at: prefix.appending(path: "opt/drive-speed"), withDestinationURL: keg)
     #expect(HomebrewInstallation(app: app) == nil)
     #expect(!HomebrewInstallation.isManaged(app, prefix: prefix))
-    func receipt(_ tap: String) throws {
-        let data = try JSONSerialization.data(withJSONObject: ["source": ["tap": tap, "spec": "head"]])
+    func receipt(_ tap: String, spec: String = "stable") throws {
+        let data = try JSONSerialization.data(withJSONObject: ["source": ["tap": tap, "spec": spec]])
         try data.write(to: keg.appending(path: "INSTALL_RECEIPT.json"))
     }
     try receipt("someone/else")
     #expect(!HomebrewInstallation.isManaged(app, prefix: prefix))
+    try receipt("guerrerocarlos/drive-speed", spec: "head")
+    #expect(!HomebrewInstallation.isManaged(app, prefix: prefix))
     try receipt("guerrerocarlos/drive-speed")
     #expect(HomebrewInstallation.isManaged(app, prefix: prefix))
-    #expect(HomebrewInstallation.arguments == ["upgrade", "--fetch-HEAD", "guerrerocarlos/drive-speed/drive-speed"])
+    #expect(HomebrewInstallation.arguments == ["upgrade", "guerrerocarlos/drive-speed/drive-speed"])
 
     let minimum = ReleaseVersion("1.1.0")!
     func bundle(_ version: String, id: String = "local.drivespeed.app") throws {
@@ -63,4 +65,9 @@ import Testing
     #expect(throws: HomebrewInstallation.Failure.self) { try check() }
     try bundle("1.1.0")
     #expect(try check().path == app.path)
+    #expect(throws: HomebrewInstallation.Failure.self) {
+        try HomebrewInstallation.verifiedCandidate(prefix: prefix, minimum: ReleaseVersion("1.1.1")!)
+    }
+    try bundle("1.2.0")
+    #expect(throws: HomebrewInstallation.Failure.self) { try check() }
 }
