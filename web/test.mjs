@@ -191,8 +191,20 @@ async function testInstall(browser, url) {
     } else if (platform === "iPad") {
       assert.ok(await install.isHidden());
     } else {
-      assert.equal(await install.innerText(), "Install app");
-      await install.click();
+      const linux = platform === "Linux";
+      assert.equal(await install.innerText(), linux ? "Install for Linux" : "Install app");
+      if (linux) {
+        await install.click();
+        const links = await page.locator("#linux-install a").evaluateAll(nodes => nodes.map(a => a.href));
+        for (const arch of ["amd64", "arm64"]) {
+          for (const format of ["deb", "tar.gz"]) {
+            assert.ok(links.includes(`https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-${arch}.${format}`));
+          }
+        }
+      }
+      const webInstall = linux ? page.locator("#install-web") : install;
+      await webInstall.click();
+      assert.ok(await page.locator("#web-install").isVisible());
       await page.locator("#offline").filter({ hasText: "ready to use offline" }).waitFor();
       await page.keyboard.press("Escape");
       await page.evaluate(() => {
@@ -200,10 +212,12 @@ async function testInstall(browser, url) {
         event.prompt = async () => { window.prompted = true; };
         window.dispatchEvent(event);
       });
-      await install.click();
+      if (linux) await install.click();
+      await webInstall.click();
       assert.ok(await page.evaluate(() => window.prompted));
       await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
-      assert.ok(await install.isHidden());
+      assert.ok(await webInstall.isHidden());
+      if (linux) assert.ok(await install.isVisible());
       await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
       await page.context().setOffline(true);
       await page.reload();

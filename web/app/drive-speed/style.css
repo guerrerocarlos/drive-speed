@@ -95,6 +95,7 @@ dialog h3 { color: white; margin-bottom: -.5em }
 dialog pre { padding: 14px; background: #0d1017; color: #e6eefc; font: 12px/1.8 ui-monospace,monospace; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all }
 dialog summary { cursor: pointer; color: white }
 #offline { color: #81d9c7 }
+#install-web { font-size: 15px; color: #8fc6ff; padding: 6px 0 12px }
 @media (max-width: 620px) {
   header { flex-wrap: wrap }
   #info { font-size: 0; gap: 0; padding: 8px }

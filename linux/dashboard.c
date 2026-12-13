@@ -7,6 +7,7 @@ static const struct { const char *label; gint64 bytes; } sizes[] = {
 };
 
 typedef struct {
+    Dashboard *app;
     char *folder;
     gint64 size;
     GMutex lock;
@@ -44,8 +45,8 @@ static void free_run(gpointer data) {
 
 static gboolean refresh(gpointer data) {
     GTask *task = data;
-    Dashboard *app = g_object_get_data(G_OBJECT(task), "dashboard");
     Run *run = g_task_get_task_data(task);
+    Dashboard *app = run->app;
     g_mutex_lock(&run->lock);
     Sample s = run->latest;
     double read = run->read, write = run->write;
@@ -94,14 +95,36 @@ static void finished(GObject *source, GAsyncResult *res, gpointer data) {
     }
 }
 
+static void space_ready(GObject *source, GAsyncResult *res, gpointer data) {
+    g_autoptr(GtkLabel) label = data;
+    g_autoptr(GFileInfo) info = g_file_query_filesystem_info_finish(G_FILE(source), res, NULL);
+    // A slow network mount can reply after the user picks a different folder.
+    if (source != g_object_get_data(G_OBJECT(label), "location") ||
+        !info || !g_file_info_has_attribute(info, G_FILE_ATTRIBUTE_FILESYSTEM_FREE)) return;
+    g_autofree char *space = g_format_size(g_file_info_get_attribute_uint64(info, G_FILE_ATTRIBUTE_FILESYSTEM_FREE));
+    g_autofree char *caption = g_strdup_printf("Test folder  ·  %s available", space);
+    gtk_label_set_text(label, caption);
+}
+
 static void reset(GtkWidget *widget, Dashboard *app) {
-    (void)widget;
     int index = gtk_combo_box_get_active(GTK_COMBO_BOX(app->size));
     if (app->cancel || index < 0) return;
     gauge_set(app->read, 0);
     gauge_set(app->write, 0);
     g_autofree char *text = g_strdup_printf("Reads 64 MB, then writes %s", sizes[index].label);
     gtk_label_set_text(GTK_LABEL(app->status), text);
+    if (widget == app->folder || !widget) {
+        g_autoptr(GFile) file = gtk_file_chooser_get_file(GTK_FILE_CHOOSER(app->folder));
+        gtk_label_set_text(GTK_LABEL(app->location), "Test folder");
+        g_object_set_data(G_OBJECT(app->location), "location", NULL);
+        gtk_widget_set_tooltip_text(app->folder, NULL);
+        if (!file) return;
+        g_autofree char *path = g_file_get_parse_name(file);
+        gtk_widget_set_tooltip_text(app->folder, path);
+        g_object_set_data_full(G_OBJECT(app->location), "location", g_object_ref(file), g_object_unref);
+        g_file_query_filesystem_info_async(file, G_FILE_ATTRIBUTE_FILESYSTEM_FREE, G_PRIORITY_DEFAULT,
+            NULL, space_ready, g_object_ref(app->location));
+    }
 }
 
 static void toggle(GtkWidget *widget, Dashboard *app) {
@@ -118,17 +141,26 @@ static void toggle(GtkWidget *widget, Dashboard *app) {
     }
     reset(widget, app);
     Run *run = g_new0(Run, 1);
+    run->app = app;
     g_mutex_init(&run->lock);
     run->folder = path;
     run->size = sizes[gtk_combo_box_get_active(GTK_COMBO_BOX(app->size))].bytes;
     app->cancel = g_cancellable_new();
+    gtk_widget_grab_focus(app->run);
     controls(app, TRUE);
     gtk_label_set_text(GTK_LABEL(app->status), "Preparing…");
     g_autoptr(GTask) task = g_task_new(NULL, app->cancel, finished, app);
     g_task_set_task_data(task, run, free_run);
-    g_object_set_data(G_OBJECT(task), "dashboard", app);
     run->timer = g_timeout_add(60, refresh, task);
     g_task_run_in_thread(task, worker);
+}
+
+static gboolean shortcut(GtkWidget *widget, GdkEventKey *event, Dashboard *app) {
+    if (app->cancel && event->keyval == GDK_KEY_Escape) {
+        toggle(widget, app);
+        return TRUE;
+    }
+    return FALSE;
 }
 
 static gboolean closing(GtkWidget *widget, GdkEvent *event, Dashboard *app) {
@@ -164,9 +196,8 @@ static void add(GtkWidget *box, GtkWidget *child, gboolean expand) {
     gtk_box_pack_start(GTK_BOX(box), child, expand, TRUE, 0);
 }
 
-static GtkWidget *field(const char *name, GtkWidget *control) {
+static GtkWidget *field(GtkWidget *label, GtkWidget *control) {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
-    GtkWidget *label = gtk_label_new(name);
     gtk_label_set_xalign(GTK_LABEL(label), 0);
     gtk_label_set_mnemonic_widget(GTK_LABEL(label), control);
     add(box, label, FALSE);
@@ -181,6 +212,7 @@ void dashboard_init(Dashboard *app) {
     gtk_window_set_default_size(GTK_WINDOW(window), 640, 490);
     gtk_widget_set_name(window, "dashboard");
     g_signal_connect(window, "delete-event", G_CALLBACK(closing), app);
+    g_signal_connect(window, "key-press-event", G_CALLBACK(shortcut), app);
     g_signal_connect(window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
@@ -203,13 +235,14 @@ void dashboard_init(Dashboard *app) {
     app->folder = gtk_file_chooser_button_new("Choose a folder on the drive", GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER);
     gtk_file_chooser_set_filename(GTK_FILE_CHOOSER(app->folder), g_get_home_dir());
     gtk_file_chooser_button_set_width_chars(GTK_FILE_CHOOSER_BUTTON(app->folder), 24);
-    add(fields, field("Test folder", app->folder), TRUE);
+    app->location = gtk_label_new("Test folder");
+    add(fields, field(app->location, app->folder), TRUE);
     app->size = gtk_combo_box_text_new();
     for (size_t i = 0; i < G_N_ELEMENTS(sizes); i++)
         gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app->size), sizes[i].label);
     gtk_combo_box_set_active(GTK_COMBO_BOX(app->size), 2);
     gtk_widget_set_size_request(app->size, 152, -1);
-    add(fields, field("Write size", app->size), FALSE);
+    add(fields, field(gtk_label_new("Write size"), app->size), FALSE);
     add(box, fields, FALSE);
 
     GtkWidget *gauges = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);

@@ -2,7 +2,43 @@
 
 [Open Drive Speed in your browser](https://carlosguerrero.com/app/drive-speed)
 
-Drive Speed measures sequential write and read throughput on macOS and in the browser. Both apps prepare a 64 MB temporary file on the selected drive, measure Read first, then measure Write at the selected size. The elapsed time includes preparation. Speed calculations exclude it. Both gauges run from 0 to 4,000 MB/s. Faster readings fill the arc while the number shows the full measured speed.
+Drive Speed measures sequential read and write throughput on Linux, macOS and in the browser. All three apps prepare a 64 MB temporary file on the selected drive, measure Read first, then measure Write at the selected size. The elapsed time includes preparation. Speed calculations exclude it. Both gauges run from 0 to 4,000 MB/s. Faster readings fill the arc while the number shows the full measured speed.
+
+## Install on Linux
+
+Select **Install for Linux** in the web app or download a native GTK build below. Run `uname -m` in a terminal if you’re unsure which processor you have.
+
+| Processor | Debian or Ubuntu | Other Linux distributions with GTK 3 |
+| --- | --- | --- |
+| Intel or AMD (`x86_64`) | [amd64.deb](https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-amd64.deb) | [amd64.tar.gz](https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-amd64.tar.gz) |
+| ARM64 (`aarch64`) | [arm64.deb](https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-arm64.deb) | [arm64.tar.gz](https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-arm64.tar.gz) |
+
+Open the downloaded `.deb` or run the following in the download directory. The package adds **Drive Speed** to the applications menu.
+
+```sh
+sudo apt install "./DriveSpeed-linux-$(dpkg --print-architecture).deb"
+drive-speed
+```
+
+For the archive, extract it into a new folder and run `./bin/drive-speed` there. The prebuilt files are tested on Ubuntu 24.04. If your system has older libraries, build from source below. For updates, open the information button and select **Get the latest version**, then install the new package or extract the new archive.
+
+### Run a test
+
+Choose **Test folder** and select a writable folder on the mounted disk, USB device, SD card or network share. The default is your home folder. Select a write size from 64 MB to 8 GB and click **Start Test**. Click **Stop Test** or press Escape to cancel. Wait for disk activity to finish before ejecting the drive.
+
+The worker creates a private temporary file and unlinks it immediately. It requires at least 32 MB of extra free space. It flushes the 64 MB sample before reading and includes the final flush in the write time. It requests direct I/O with `O_DIRECT`. If a filesystem rejects it, the app uses buffered I/O, requests cache eviction before reading and flags the result. Device and network caches can still affect both speeds.
+
+### Build and test on Linux
+
+On Ubuntu or Debian, run the following from the repository root.
+
+```sh
+sudo apt install build-essential pkg-config libgtk-3-dev desktop-file-utils xvfb xauth
+make -C linux test
+./dist/linux/drive-speed
+```
+
+Use `sudo make -C linux install` for a local installation under `/usr/local`. Run `Scripts/package-linux.sh` to create a Debian package and tar archive in `dist/`. The [Linux tests](.github/workflows/linux.yml) exercise the benchmark, cancellation, cleanup, interface and package installation on both architectures.
 
 ## Install on macOS
 
@@ -37,7 +73,7 @@ To remove the shortcut, run `brew uninstall --cask guerrerocarlos/drive-speed/dr
 
 ## Browser app
 
-On Windows or Linux, open the site in Chrome or Edge and select **Install app**. The installed web app can run offline once its files have been cached. To apply an update, close all Drive Speed tabs and windows and reopen the app.
+In Chrome or Edge, choose **Install app** on Windows. On Linux, choose **Install for Linux** and then **Install the web app instead**. The installed web app can run offline once its files have been cached. To apply an update, close all Drive Speed tabs and windows and reopen the app.
 
 Select **Choose folder** in desktop Chrome or Edge to test a writable folder on a specific drive. For a quick check, **Browser storage** uses the site's private filesystem on this device. The default web write size is 256 MB. The benchmark runs locally in a worker and does not upload test data.
 
@@ -79,4 +115,4 @@ The build script generates the icon and ad hoc signs the app for local use. The 
 
 ## Releases
 
-Bump `VERSION` (major.minor.patch), run `node web/revision.mjs` to stamp the web version and cache, and push to main to trigger [Release Drive Speed](.github/workflows/release.yml). The workflow runs Swift and browser tests, builds a disk image and a Homebrew archive from the same Apple Silicon app and publishes a [GitHub release](https://github.com/guerrerocarlos/drive-speed/releases/latest) with a changelog and SHA-256 checksums. After publishing, the workflow updates the Homebrew formula and cask on main and tests installation on a clean Mac runner. Use the manual workflow to retry an unpublished version. Existing tags are skipped. For local packaging, run `./build.sh && Scripts/package-macos.sh`.
+Bump `VERSION` (major.minor.patch), run `node web/revision.mjs` to stamp the web version and cache, and push to main to trigger [Release Drive Speed](.github/workflows/release.yml). The workflow runs Swift, Linux and browser tests, builds the Apple Silicon disk image and Homebrew archive plus Linux packages for x86-64 and ARM64, and publishes a [GitHub release](https://github.com/guerrerocarlos/drive-speed/releases/latest) with a changelog and SHA-256 checksums. After publishing, the workflow updates the Homebrew formula and cask on main and tests installation on a clean Mac runner. Use the manual workflow to retry an unpublished version. Existing tags are skipped. For local packaging, run `./build.sh && Scripts/package-macos.sh`.

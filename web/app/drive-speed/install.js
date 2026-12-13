@@ -47,7 +47,7 @@ async function prepareOffline() {
   }
 }
 
-function setupWeb() {
+function setupWeb(trigger) {
   const dialog = byId("web-install");
   let prompt;
   window.addEventListener("beforeinstallprompt", event => {
@@ -56,10 +56,11 @@ function setupWeb() {
   });
   window.addEventListener("appinstalled", () => {
     prompt = null;
-    button.hidden = true;
+    trigger.hidden = true;
     dialog.close();
   });
-  button.onclick = async () => {
+  trigger.onclick = async () => {
+    trigger.closest("dialog")?.close();
     if (!prompt) return dialog.showModal();
     const event = prompt;
     prompt = null;
@@ -76,10 +77,18 @@ function setupWeb() {
 const platform = navigator.userAgentData?.platform || navigator.platform;
 const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|CrOS/i.test(navigator.userAgent);
 const mac = /^Mac/i.test(platform) && navigator.maxTouchPoints <= 1;
-const desktopWeb = /^(Windows|Win32|Linux)/i.test(platform) && "serviceWorker" in navigator;
-if (!mobile && (mac || desktopWeb)) {
+const linux = /^Linux/i.test(platform);
+const desktopWeb = /^(Windows|Win32)/i.test(platform) && "serviceWorker" in navigator;
+if (!mobile && (mac || linux || desktopWeb)) {
   button.hidden = display.matches;
   display.addEventListener("change", () => { button.hidden = display.matches; });
   if (mac) setupMac();
-  else setupWeb();
+  else if (linux) {
+    button.querySelector("span").textContent = "Install for Linux";
+    button.onclick = () => byId("linux-install").showModal();
+    if ("serviceWorker" in navigator) {
+      byId("install-web").hidden = false;
+      setupWeb(byId("install-web"));
+    }
+  } else setupWeb(button);
 }

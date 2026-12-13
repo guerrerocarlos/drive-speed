@@ -3,7 +3,7 @@
 #include <gtk/gtk.h>
 
 typedef struct {
-    GtkWidget *window, *folder, *size, *run, *status, *read, *write;
+    GtkWidget *window, *folder, *location, *size, *run, *status, *read, *write;
     GCancellable *cancel;
     gboolean closing;
 } Dashboard;

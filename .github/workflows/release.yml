@@ -79,8 +79,13 @@ jobs:
         working-directory: web
         run: npm ci && npm test
 
+  linux:
+    needs: version
+    if: needs.version.outputs.tag != ''
+    uses: ./.github/workflows/linux.yml
+
   publish:
-    needs: [version, mac, web]
+    needs: [version, mac, web, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -93,6 +98,11 @@ jobs:
         with:
           name: macos-arm64
           path: dist
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          pattern: linux-packages-*
+          merge-multiple: true
+          path: dist
       - name: Publish release with changelog and checksum
         env:
           TAG: ${{ needs.version.outputs.tag }}
@@ -102,15 +112,18 @@ jobs:
           version="${TAG#v}"
           image="DriveSpeed-$version-macos-arm64.dmg"
           archive="DriveSpeed-$version-macos-arm64.tar.gz"
-          (cd dist && sha256sum "$image" "$archive" > SHA256SUMS.txt)
+          packages=(DriveSpeed-linux-{amd64,arm64}.{deb,tar.gz})
+          (cd dist && sha256sum "$image" "$archive" "${packages[@]}" > SHA256SUMS.txt)
           previous="$(git describe --tags --match 'v[0-9]*' --abbrev=0 HEAD^ 2>/dev/null || true)"
           {
+            echo 'On Linux, download the native GTK app for x86-64 (amd64) or ARM64. Install the .deb on Ubuntu or Debian. On other distributions with GTK 3, extract the Linux archive and run `bin/drive-speed`.'
+            echo
             echo 'On macOS, [install with Homebrew](https://carlosguerrero.com/app/drive-speed) to download the prebuilt Apple Silicon app. If you installed with `--HEAD`, quit Drive Speed and run `brew update && brew upgrade guerrerocarlos/drive-speed/drive-speed` once. The app is ad hoc signed and has no Developer ID signature or Apple notarization.'
             echo
             echo '## Changes'
             git log --no-merges --format='- %s (%h)' "${previous:+$previous..}HEAD"
           } > dist/CHANGELOG.md
-          gh release create "$TAG" "dist/$image" "dist/$archive" dist/CHANGELOG.md dist/SHA256SUMS.txt \
+          gh release create "$TAG" "dist/$image" "dist/$archive" "${packages[@]/#/dist/}" dist/CHANGELOG.md dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --title "Drive Speed $version" --notes-file dist/CHANGELOG.md
 
   homebrew:

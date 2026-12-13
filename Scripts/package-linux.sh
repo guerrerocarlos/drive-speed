@@ -6,6 +6,7 @@ arch="$(dpkg --print-architecture)"
 root="$(mktemp -d)"
 trap 'rm -rf "$root"' EXIT
 make -C linux install PREFIX=/usr DESTDIR="$root"
+chmod 755 "$root"
 base="dist/DriveSpeed-linux-$arch"
 tar -czf "$base.tar.gz" -C "$root/usr" bin share
 mkdir "$root/DEBIAN"

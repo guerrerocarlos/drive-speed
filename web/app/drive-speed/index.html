@@ -27,7 +27,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
         <span>Install app</span>
       </button>
-      <span id="version">v1.1.6</span>
+      <span id="version">v1.2.0</span>
     </header>
     <section aria-label="Speed test">
       <div class="settings">
@@ -93,6 +93,19 @@ drive-speed</pre>
       <pre>brew update
 brew upgrade guerrerocarlos/drive-speed/drive-speed</pre>
     </details>
+  </dialog>
+  <dialog id="linux-install" aria-labelledby="linux-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="linux-title">Drive Speed for Linux</h2>
+    <p>The native GTK app tests mounted drives and requests direct disk I/O when available.</p>
+    <h3>Ubuntu and Debian</h3>
+    <p>Download and open the package for your processor. Then launch Drive Speed from Applications.</p>
+    <p><a href="https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-amd64.deb">Intel or AMD 64-bit (.deb)</a><br>
+      <a href="https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-arm64.deb">ARM64 (.deb)</a></p>
+    <h3>Other distributions</h3>
+    <p>With GTK 3 installed, extract the <a href="https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-amd64.tar.gz">x86-64 archive</a> or <a href="https://github.com/guerrerocarlos/drive-speed/releases/latest/download/DriveSpeed-linux-arm64.tar.gz">ARM64 archive</a> and run <code>bin/drive-speed</code>.</p>
+    <p><a href="https://github.com/guerrerocarlos/drive-speed/releases/latest">Release notes and checksums ↗</a></p>
+    <button id="install-web" hidden>Install the web app instead</button>
   </dialog>
   <dialog id="web-install" aria-labelledby="web-title">
     <form method="dialog"><button aria-label="Close">×</button></form>
