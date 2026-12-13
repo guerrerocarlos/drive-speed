@@ -1,0 +1,111 @@
+name: Release Drive Speed
+on:
+  push:
+    branches: [main]
+    paths:
+      - VERSION
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        run: |
+          source Scripts/version.sh
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "Already tagged $tag. Bump VERSION for a new release."
+            exit 0
+          fi
+          latest="$(git tag -l 'v[0-9]*' --sort=-v:refname | sed -n '1p')"
+          if [[ -n "$latest" && "$(printf '%s\n' "$latest" "$tag" | sort -V | tail -1)" != "$tag" ]]; then
+            echo "VERSION must be newer than $latest" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  mac:
+    needs: version
+    if: needs.version.outputs.tag != ''
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test, build and verify the Apple silicon disk image
+        run: |
+          test "$(uname -m)" = arm64
+          swift test -c release
+          ./build.sh
+          Scripts/package-macos.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: macos-arm64
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  web:
+    needs: version
+    if: needs.version.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Run browser and install tests
+        working-directory: web
+        run: npm ci && npm test
+
+  publish:
+    needs: [version, mac, web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: macos-arm64
+          path: dist
+      - name: Publish release with changelog and checksum
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          image="DriveSpeed-$version-macos-arm64.dmg"
+          (cd dist && sha256sum "$image" > SHA256SUMS.txt)
+          previous="$(git describe --tags --match 'v[0-9]*' --abbrev=0 HEAD^ 2>/dev/null || true)"
+          {
+            echo 'On macOS, [install with Homebrew](https://carlosguerrero.com/app/drive-speed) to build locally. The optional Apple silicon disk image is ad hoc signed and has no Developer ID signature or Apple notarization.'
+            echo
+            echo '## Changes'
+            git log --no-merges --format='- %s (%h)' "${previous:+$previous..}HEAD"
+          } > dist/CHANGELOG.md
+          gh release create "$TAG" "dist/$image" dist/CHANGELOG.md dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "Drive Speed $version" --notes-file dist/CHANGELOG.md

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0e13">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; worker-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; worker-src 'self'; manifest-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'">
   <title>Drive Speed • Read and write speed test</title>
   <meta name="description" content="Test sequential read and write speeds in your browser. Choose a folder on an SSD, USB drive or SD card, or test browser storage. No uploads.">
   <link rel="canonical" href="https://carlosguerrero.com/app/drive-speed">
@@ -12,6 +12,7 @@
   <link rel="icon" href="dial.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
+  <script type="module" src="install.js"></script>
 </head>
 <body>
   <main>
@@ -21,6 +22,10 @@
       <button id="info" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
         How it works
+      </button>
+      <button id="install" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <span>Install app</span>
       </button>
     </header>
     <section aria-label="Speed test">
@@ -68,6 +73,30 @@
     <p><b>Start the test.</b> Drive Speed writes a temporary file, closes it, reads it back, then removes it. No file contents are uploaded. Leave this tab open until the test finishes or stops.</p>
     <p><b>Read the gauges.</b> Both show average sequential speeds in decimal MB/s on the same scale. The browser and operating system may serve reads from memory. Results reflect the full browser storage path and can exceed the drive’s physical speed.</p>
     <p>If the tab closes unexpectedly, look for a file named <code>drive-speed-….tmp</code> in the chosen folder.</p>
+  </dialog>
+  <dialog id="brew" aria-labelledby="brew-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="brew-title">Install Drive Speed on Mac</h2>
+    <p>The native app can request uncached drive access. <a href="https://brew.sh/" target="_blank" rel="noopener noreferrer">Homebrew</a> builds it on your Mac from the latest source.</p>
+    <p>Requires macOS 14 or later and Swift 6. If you need the Xcode Command Line Tools, run <code>xcode-select --install</code> first.</p>
+    <h3>Build and launch</h3>
+    <p>Quit any running copy of Drive Speed. Paste these commands into Terminal. If Homebrew asks for trust, review the <a href="https://github.com/guerrerocarlos/drive-speed/blob/main/Formula/drive-speed.rb" target="_blank" rel="noopener noreferrer">formula</a> before approving.</p>
+    <pre id="commands">brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git
+brew install --HEAD guerrerocarlos/drive-speed/drive-speed
+drive-speed</pre>
+    <button id="copy">Copy commands</button>
+    <p>The build uses a local ad hoc signature. It has no Developer ID signature or Apple notarization.</p>
+    <details><summary>Update Drive Speed</summary>
+      <pre>brew update
+brew upgrade --fetch-HEAD guerrerocarlos/drive-speed/drive-speed</pre>
+    </details>
+  </dialog>
+  <dialog id="web-install" aria-labelledby="web-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="web-title">Install Drive Speed</h2>
+    <p>Open this page in Chrome or Edge. Click the install icon in the address bar or choose <b>Install Drive Speed</b> from the browser menu.</p>
+    <p>The installed app runs the same browser test in its own window. If it's already installed, open it from your applications menu.</p>
+    <p id="offline" role="status">Preparing offline access…</p>
   </dialog>
 </body>
 </html>

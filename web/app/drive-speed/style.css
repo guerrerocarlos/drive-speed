@@ -59,7 +59,7 @@ dialog { width: min(92%,460px); padding: 25px 28px 14px; line-height: 1.5; color
 dialog::backdrop { background: #040609ac; backdrop-filter: blur(6px) }
 h2, b { color: white }
 h2 { margin: 0; font-size: 22px }
-dialog button { float: right; line-height: 1 }
+dialog form button { float: right; line-height: 1 }
 @media (max-width: 620px) {
   body { padding: 22px 12px }
   section { padding: 18px 12px; border-radius: 22px }
@@ -85,4 +85,17 @@ dialog button { float: right; line-height: 1 }
   #status, #info { font-size: 13px }
   footer { flex-wrap: wrap; justify-content: center; gap: 12px 24px; text-align: center }
   footer span:nth-child(2) { width: 100%; order: 1; line-height: 1.5 }
+}
+#install, #copy { border-radius: 11px; gap: 7px; padding: 10px 14px; font-size: 14px; font-weight: 600; background: #338dfa22; color: #8fc6ff; border: 1px solid #4c9aff52 }
+#install:hover, #copy:hover { background: #338dfa38; color: white }
+#brew { width: min(94%, 730px); font-size: 15px; padding-bottom: 24px }
+dialog a { color: #8fc6ff; text-decoration: underline }
+dialog h3 { color: white; margin-bottom: -.5em }
+dialog pre { padding: 14px; background: #0d1017; color: #e6eefc; font: 12px/1.8 ui-monospace,monospace; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all }
+dialog summary { cursor: pointer; color: white }
+#offline { color: #81d9c7 }
+@media (max-width: 620px) {
+  header { flex-wrap: wrap }
+  #install { width: 100%; justify-content: center; margin-top: 6px }
+  #brew { padding: 18px }
 }

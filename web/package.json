@@ -2,6 +2,6 @@
   "name": "drive-speed-web",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node test.mjs" },
+  "scripts": { "test": "node revision.mjs --check && node test.mjs" },
   "devDependencies": { "playwright": "1.66.0" }
 }

@@ -4,7 +4,32 @@
 
 Drive Speed measures sequential write and read throughput on macOS and in the browser. Both apps use temporary files and show live averages in MB/s.
 
+## Install on macOS
+
+Select **Install with Homebrew** in the web app, or use the commands below. You need macOS 14 or later, [Homebrew](https://brew.sh/), and Swift 6 from Xcode or its Command Line Tools. If necessary, run `xcode-select --install` and complete the installation first.
+
+Quit any running copy of Drive Speed. Run these commands in Terminal and review the [formula](Formula/drive-speed.rb) if Homebrew asks for trust.
+
+```sh
+brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git
+brew install --HEAD guerrerocarlos/drive-speed/drive-speed
+drive-speed
+```
+
+Homebrew builds the latest main branch locally and installs a launcher named `drive-speed`. In Finder, use Go to Folder to open the path printed by `brew --prefix drive-speed`. The app uses an ad hoc signature. It is not Developer ID signed or notarized by Apple.
+
+To update, quit the app and run
+
+```sh
+brew update
+brew upgrade --fetch-HEAD guerrerocarlos/drive-speed/drive-speed
+```
+
+To remove it, run `brew uninstall guerrerocarlos/drive-speed/drive-speed`.
+
 ## Browser app
+
+On Windows or Linux, open the site in Chrome or Edge and select **Install app**. The installed web app can run offline once its files have been cached. To apply an update, close all Drive Speed tabs and windows and reopen the app.
 
 Select **Choose folder** in desktop Chrome or Edge to test a writable folder on a specific drive. For a quick check, **Browser storage** uses the site's private filesystem on this device. The default web test is 256 MB. The benchmark runs locally in a worker and does not upload test data.
 
@@ -16,7 +41,7 @@ Keep the tab open until the test finishes or stops so the app can clean up. Afte
 
 The browser app has no runtime dependencies. Run `python3 -m http.server 8177 --bind 127.0.0.1 --directory web` and open [localhost](http://127.0.0.1:8177/app/drive-speed/). With Node 22 and Chrome installed, run `cd web && npm ci && npm test` for the headless tests. They exercise both I/O paths in a temporary Chrome profile, simulating folder selection with a browser-managed directory.
 
-The [personal site](https://github.com/guerrerocarlos/carlosguerrero.com) publishes an unchanged copy of `web/app/drive-speed/` in `public/app/drive-speed/` via W7S.
+The [personal site](https://github.com/guerrerocarlos/carlosguerrero.com) publishes an unchanged copy of `web/app/drive-speed/` in `public/app/drive-speed/` via W7S. After changing web assets, run `node web/revision.mjs`. Publish `web/app/drive-speed-sw.js` alongside the folder at `public/app/drive-speed-sw.js` so the worker covers the exact route without a trailing slash.
 
 ## Native macOS app
 
@@ -43,3 +68,7 @@ open "dist/Drive Speed.app"
 ```
 
 The build script generates the icon and ad hoc signs the app for local use. The package has no external dependencies. Open `Package.swift` in Xcode to edit the project.
+
+## Releases
+
+Bump `VERSION` (major.minor.patch) on main to trigger [Release Drive Speed](.github/workflows/release.yml). The workflow runs Swift and browser tests, builds an Apple silicon disk image and publishes a [GitHub release](https://github.com/guerrerocarlos/drive-speed/releases/latest) with a changelog and SHA-256 checksum. Use the manual workflow to retry an unpublished version. Existing tags are skipped. For local packaging, run `./build.sh && Scripts/package-macos.sh`.

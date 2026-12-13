@@ -6,9 +6,9 @@ import { chromium } from "playwright";
 const route = "/app/drive-speed";
 const server = createServer(async (request, response) => {
   const path = request.url.replace(/^\/app\/drive-speed\/?$/, route + "/index.html");
-  const mime = { css: "text/css", js: "text/javascript", html: "text/html", svg: "image/svg+xml" };
+  const mime = { webmanifest: "application/manifest+json", png: "image/png", css: "text/css", js: "text/javascript", html: "text/html", svg: "image/svg+xml" };
   try {
-    if (!/^\/app\/drive-speed\/[\w-]+\.\w+$/.test(path)) throw new Error();
+    if (path !== "/app/drive-speed-sw.js" && !/^\/app\/drive-speed\/[\w-]+\.\w+$/.test(path)) throw new Error();
     const content = await readFile(new URL("." + path, import.meta.url));
     response.writeHead(200, { "Content-Type": mime[path.split(".").pop()] });
     response.end(content);
@@ -112,12 +112,71 @@ async function test(page, url) {
   console.log("Passed storage, stream, cancellation, cleanup, responsive and fallback checks");
 }
 
+async function testInstall(browser, url) {
+  for (const platform of ["macOS", "Windows", "Linux", "iPad"]) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+    page.setDefaultTimeout(12000);
+    await page.addInitScript(os => {
+      Object.defineProperty(navigator, "userAgentData", { value: { platform: os === "iPad" ? "macOS" : os } });
+      Object.defineProperty(navigator, "maxTouchPoints", { value: os === "iPad" ? 5 : 0 });
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async value => { window.copied = value; } } });
+      // Exercise the manual install instructions independently of Chrome's install prompt.
+      window.addEventListener("beforeinstallprompt", e => {
+        if (e.isTrusted) { e.preventDefault(); e.stopImmediatePropagation(); }
+      });
+    }, platform);
+    await page.goto(url);
+    const install = page.locator("#install");
+    if (platform === "macOS") {
+      assert.equal(await install.innerText(), "Install with Homebrew");
+      await install.click();
+      assert.ok(await page.locator("#brew").isVisible());
+      assert.doesNotMatch(await page.locator("#brew").innerText(), /\.dmg/i);
+      await page.click("#copy");
+      assert.equal(await page.evaluate(() => window.copied), [
+        "brew tap guerrerocarlos/drive-speed https://github.com/guerrerocarlos/drive-speed.git",
+        "brew install --HEAD guerrerocarlos/drive-speed/drive-speed",
+        "drive-speed",
+      ].join("\n"));
+      if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/brew.png" });
+      await page.keyboard.press("Escape");
+      assert.ok(await page.locator("#brew").isHidden());
+    } else if (platform === "iPad") {
+      assert.ok(await install.isHidden());
+    } else {
+      assert.equal(await install.innerText(), "Install app");
+      await install.click();
+      await page.locator("#offline").filter({ hasText: "ready to use offline" }).waitFor();
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => {
+        const event = new Event("beforeinstallprompt");
+        event.prompt = async () => { window.prompted = true; };
+        window.dispatchEvent(event);
+      });
+      await install.click();
+      assert.ok(await page.evaluate(() => window.prompted));
+      await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+      assert.ok(await install.isHidden());
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await page.context().setOffline(true);
+      await page.reload();
+      await page.selectOption("#size", "64");
+      await page.click("#run");
+      await page.locator("#status.done").waitFor();
+    }
+    await page.close();
+    console.log("Passed install checks for", platform);
+  }
+}
+
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
   browser = await chromium.launch({ channel: "chrome" });
   const page = await browser.newPage({ viewport: { width: 1060, height: 800 } });
-  await test(page, process.env.TEST_URL || "http://127.0.0.1:" + server.address().port + route);
+  const url = process.env.TEST_URL || "http://127.0.0.1:" + server.address().port + route;
+  await test(page, url);
+  await testInstall(browser, url);
 } finally {
   await browser?.close();
   server.close();
