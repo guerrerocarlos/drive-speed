@@ -25,7 +25,7 @@ $(BUILD)/test-io: test.c benchmark.c benchmark.h Makefile | $(BUILD)
 
 test: all $(BUILD)/test-io $(BUILD)/test-ui
 	$(BUILD)/test-io
-	cd $(BUILD) && GSETTINGS_BACKEND=memory G_DEBUG=fatal-warnings timeout 60 xvfb-run -a ./test-ui
+	cd $(BUILD) && NO_AT_BRIDGE=1 GSETTINGS_BACKEND=memory G_DEBUG=fatal-warnings timeout 60 xvfb-run -a ./test-ui
 	desktop-file-validate drive-speed.desktop
 
 install: all
