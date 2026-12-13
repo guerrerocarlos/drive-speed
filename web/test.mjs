@@ -53,6 +53,8 @@ async function test(page, url) {
   const capture = async name => {
     if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/" + name + ".png" });
   };
+  const limits = page.locator(".gauge .limit");
+  assert.deepEqual(await limits.allTextContents(), ["4,000", "4,000"]);
   await capture("idle");
   await page.selectOption("#size", "64");
   await start.click();
@@ -98,6 +100,24 @@ async function test(page, url) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (width === 390) await capture("mobile");
   }
+  // Deterministic readings on either side of the dial limit, independent of the host drive.
+  await page.evaluate(() => {
+    window.Worker = class {
+      postMessage() {
+        for (const [phase, speed] of [["write", 2000], ["read", 6400]]) {
+          this.onmessage({ data: { type: "sample", phase, speed, bytes: 64e6 } });
+        }
+        this.onmessage({ data: { type: "done", elapsed: 1 } });
+      }
+      terminate() {}
+    };
+  });
+  await start.click();
+  assert.deepEqual(await limits.allTextContents(), ["4,000", "4,000"]);
+  assert.deepEqual(await page.locator(".number").allTextContents(), ["2000.0", "6400.0"]);
+  assert.deepEqual(await page.locator(".arc.active").evaluateAll(arcs =>
+    arcs.map(arc => parseFloat(arc.getAttribute("stroke-dasharray")))), [50, 100]);
+
   await page.addInitScript(() => { window.showDirectoryPicker = undefined; });
   await page.reload();
   assert.ok(await page.locator("#choose").isHidden());

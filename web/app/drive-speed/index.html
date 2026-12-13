@@ -71,7 +71,7 @@
     <h2 id="help-title">How it works</h2>
     <p><b>Choose a location.</b> Browser storage tests this site's private storage. To test a specific drive, use Chrome or Edge on desktop and choose a writable folder on that drive. An empty folder is ideal.</p>
     <p><b>Start the test.</b> Drive Speed writes a temporary file, closes it, reads it back, then removes it. No file contents are uploaded. Leave this tab open until the test finishes or stops.</p>
-    <p><b>Read the gauges.</b> Both show average sequential speeds in decimal MB/s on the same scale. The browser and operating system may serve reads from memory. Results reflect the full browser storage path and can exceed the drive’s physical speed.</p>
+    <p><b>Read the gauges.</b> Both gauges run from 0 to 4,000 MB/s. The numbers show the full average speed even above 4,000 MB/s. The browser and operating system may serve reads from memory. Results reflect the full browser storage path and can exceed the drive’s physical speed.</p>
     <p>If the tab closes unexpectedly, look for a file named <code>drive-speed-….tmp</code> in the chosen folder.</p>
   </dialog>
   <dialog id="brew" aria-labelledby="brew-title">

@@ -8,7 +8,7 @@ const canPick = !!window.showDirectoryPicker;
 const hasStorage = !!navigator.storage?.getDirectory;
 let folder = null;
 let worker = null;
-let speeds = { write: 0, read: 0 };
+const gaugeMaximum = 4_000;
 
 function gauge(id, title, color, arrow) {
   const root = $(id);
@@ -35,35 +35,28 @@ function gauge(id, title, color, arrow) {
     <text class="caption" x="12" y="-38">${title}</text>
     <text class="number" y="20">0</text>
     <text class="units" y="48">MB/s</text>
-    <text x="-92" y="105">0</text><text class="limit" x="92" y="105">4,000</text>
+    <text x="-92" y="105">0</text><text class="limit" x="92" y="105">${gaugeMaximum.toLocaleString("en-US")}</text>
   </svg>`;
   const arc = root.querySelector(".active");
   arc.style.stroke = "url(#" + id + "-gradient)";
   const value = root.querySelector(".number");
-  return maximum => {
-    const speed = speeds[id];
+  return speed => {
     const text = speed ? speed.toFixed(speed < 10 ? 2 : 1) : "0";
     value.textContent = text;
     value.style.fontSize = text.length > 6 ? "42px" : "52px";
-    root.querySelector(".limit").textContent = maximum.toLocaleString("en-US");
     root.querySelector("svg").setAttribute("aria-label", title + " " + text + " MB/s");
-    arc.setAttribute("stroke-dasharray", (100 * speed / maximum) + " 101");
+    arc.setAttribute("stroke-dasharray", Math.min(100, 100 * speed / gaugeMaximum) + " 101");
   };
 }
 
-const write = gauge("write", "Write", "#ff6042", "M9 0v14M3 8l6 6 6-6M1 18h16");
-const read = gauge("read", "Read", "#299afa", "M9 18V4M3 10l6-6 6 6M1 0h16");
-
-function paint() {
-  const peak = Math.max(speeds.write, speeds.read);
-  const max = peak ? [100,250,500,1000,2000,4000,8000,16000,32000,64000].find(n => n >= peak) || Math.ceil(peak) : 4000;
-  write(max);
-  read(max);
-}
+const gauges = {
+  write: gauge("write", "Write", "#ff6042", "M9 0v14M3 8l6 6 6-6M1 18h16"),
+  read: gauge("read", "Read", "#299afa", "M9 18V4M3 10l6-6 6 6M1 0h16"),
+};
 
 function reset() {
-  speeds = { write: 0, read: 0 };
-  paint();
+  gauges.write(0);
+  gauges.read(0);
   status.className = "";
   status.textContent = "Writes and reads one temporary file";
 }
@@ -110,8 +103,7 @@ function finish(message, state) {
 
 function handleMessage({ data }) {
   if (data.type === "sample") {
-    speeds[data.phase] = data.speed;
-    paint();
+    gauges[data.phase](data.speed);
     if (!run.disabled) {
       const verb = data.phase === "write" ? "Writing" : "Reading";
       status.textContent = verb + " · " + Math.floor(data.bytes / 1e6) + " of " + size.value + " MB";

@@ -1,9 +1,9 @@
 import SwiftUI
+import DriveSpeedCore
 
 struct SpeedGauge: View {
     let writing: Bool
     let speed: Double?
-    let maximum: Double
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var title: String { writing ? "Write" : "Read" }
@@ -21,7 +21,7 @@ struct SpeedGauge: View {
             let track = StrokeStyle(lineWidth: 11, lineCap: .round)
             DialArc(fraction: 1)
                 .stroke(tint.opacity(0.16), style: track)
-            DialArc(fraction: max(0.0001, (speed ?? 0) / maximum))
+            DialArc(fraction: GaugeScale.fraction(for: speed ?? 0))
                 .stroke(AngularGradient(colors: [start, tint, tint], center: .center,
                                         startAngle: .degrees(140), endAngle: .degrees(400)), style: track)
                 .shadow(color: tint.opacity(0.28), radius: 6)
@@ -59,7 +59,7 @@ struct SpeedGauge: View {
             .offset(y: 4)
             Group {
                 Text("0").offset(x: -91, y: 97)
-                Text(maximum.formatted(.number.precision(.fractionLength(0)))).offset(x: 91, y: 97)
+                Text(GaugeScale.maximum.formatted(.number.precision(.fractionLength(0)))).offset(x: 91, y: 97)
             }
             .font(.system(size: 11, weight: .medium).monospacedDigit())
             .foregroundStyle(.secondary)

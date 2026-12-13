@@ -16,8 +16,8 @@ struct Dashboard: View {
             .disabled(model.running)
             .padding(.horizontal, 30)
             HStack(spacing: 68) {
-                SpeedGauge(writing: true, speed: model.write?.megabytesPerSecond, maximum: model.scale)
-                SpeedGauge(writing: false, speed: model.read?.megabytesPerSecond, maximum: model.scale)
+                SpeedGauge(writing: true, speed: model.write?.megabytesPerSecond)
+                SpeedGauge(writing: false, speed: model.read?.megabytesPerSecond)
             }
             .padding(.top, 37)
             action
@@ -98,7 +98,7 @@ struct Dashboard: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Sequential speed test").font(.headline)
                 Text("Drive Speed writes a temporary file, flushes it to storage, then reads it back. The file is removed automatically.")
-                Text("Gauges show average megabytes per second and share a scale that adjusts to the results. Drive and network caches can affect speeds.")
+                Text("Both gauges run from 0 to 4,000 MB/s. The numbers show the full average speed even above 4,000 MB/s. Drive and network caches can affect speeds.")
                 Text("Choose a larger test for a longer sample.").foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)

@@ -2,7 +2,7 @@
 
 [Open Drive Speed in your browser](https://carlosguerrero.com/app/drive-speed)
 
-Drive Speed measures sequential write and read throughput on macOS and in the browser. Both apps use temporary files and show live averages in MB/s.
+Drive Speed measures sequential write and read throughput on macOS and in the browser. Both apps use temporary files and show live averages in MB/s. Both gauges run from 0 to 4,000 MB/s. Faster readings fill the arc while the number shows the full measured speed.
 
 ## Install on macOS
 
@@ -61,7 +61,7 @@ Open **dist/Drive Speed.app**, select a drive and test size, and click **Start T
 
 - Each run writes one temporary file, flushes it, then reads the same number of bytes. The default test writes 1 GB and reads 1 GB. Allow at least 32 MB of extra free space.
 - The worker transfers up to 4 MiB per operation using a page-aligned random buffer with a different offset in each page. It requests uncached I/O with `F_NOCACHE` and uses `F_FULLFSYNC` or, where unsupported, `fsync`.
-- Each gauge shows the average for its phase, in decimal MB/s. The final write rate includes the flush. Both gauges use the same automatically adjusted scale.
+- Each gauge shows the average for its phase, in decimal MB/s. The final write rate includes the flush.
 - The app unlinks the file immediately when supported. Otherwise it retries deletion after closing it. Wait for completion or cancellation before ejecting a drive. A pending system I/O operation can delay cancellation.
 - These results include the filesystem, connection and any controller or server caching. A network share measures the entire path to the server. Use a larger sample and compare multiple runs for more stable results.
 

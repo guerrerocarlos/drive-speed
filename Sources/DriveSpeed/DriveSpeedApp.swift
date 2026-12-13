@@ -79,12 +79,6 @@ final class TestModel {
         }
     }
 
-    var scale: Double {
-        let top = max(write?.megabytesPerSecond ?? 0, read?.megabytesPerSecond ?? 0)
-        guard top > 0 else { return 4000 }
-        return [100.0, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000].first { $0 >= top } ?? top
-    }
-
     func refreshCapacity() async {
         let url = destination.url
         let detail = await Task.detached(priority: .utility) {
