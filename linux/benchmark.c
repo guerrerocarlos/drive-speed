@@ -89,9 +89,9 @@ gboolean benchmark(const char *folder, gint64 size, GCancellable *cancel,
         io_error(error, "Checking free space");
         goto cleanup;
     }
-    if (fs.f_bavail * (guint64)fs.f_frsize < (guint64)MAX(size, READ_BYTES) + 32000000) {
+    if (fs.f_bavail * (guint64)fs.f_frsize < (guint64)size + 32000000) {
         g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NO_SPACE,
-                            "Not enough free space. Choose a smaller write size or another folder.");
+                            "Not enough free space. Choose a smaller test size or another folder.");
         goto cleanup;
     }
     if (posix_memalign((void **)&buffer, 65536, BLOCK) != 0) {
@@ -108,7 +108,7 @@ gboolean benchmark(const char *folder, gint64 size, GCancellable *cancel,
 #else
     result->buffered = TRUE;
 #endif
-    if (!transfer(fd, buffer, (Sample){.phase = PREPARE, .total = READ_BYTES},
+    if (!transfer(fd, buffer, (Sample){.phase = PREPARE, .total = size},
                   cancel, report, data, result, error)) goto cleanup;
 #ifdef __linux__
     if (result->buffered) posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
@@ -117,7 +117,7 @@ gboolean benchmark(const char *folder, gint64 size, GCancellable *cancel,
         io_error(error, "Rewinding test file");
         goto cleanup;
     }
-    if (!transfer(fd, buffer, (Sample){.phase = READ_TEST, .total = READ_BYTES},
+    if (!transfer(fd, buffer, (Sample){.phase = READ_TEST, .total = size},
                   cancel, report, data, result, error)) goto cleanup;
     if (ftruncate(fd, 0) < 0 || lseek(fd, 0, SEEK_SET) < 0) {
         io_error(error, "Resetting test file");

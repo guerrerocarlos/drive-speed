@@ -58,7 +58,8 @@ function reset() {
   gauges.write(0);
   gauges.read(0);
   status.className = "";
-  status.textContent = "Reads 64 MB, then writes " + size.selectedOptions[0].textContent;
+  const label = size.selectedOptions[0].textContent;
+  status.textContent = `Reads ${label}, then writes ${label}`;
 }
 
 function controls() {

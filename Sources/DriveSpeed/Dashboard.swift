@@ -103,9 +103,9 @@ struct Dashboard: View {
         .popover(isPresented: $info, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Sequential speed test").font(.headline)
-                Text("Drive Speed prepares a 64 MB temporary file, measures read speed, then measures writes at the selected size. Preparation is excluded from both speeds. The file is removed automatically.")
+                Text("Drive Speed prepares a temporary file at the selected size, then measures a full read and a full write of that size. Preparation is excluded from both speeds. The file is removed automatically.")
                 Text("Both gauges run from 0 to 4,000 MB/s. The numbers show the full average speed even above 4,000 MB/s. Drive and network caches can affect speeds.")
-                Text("Choose a larger write size for a longer sample.").foregroundStyle(.secondary)
+                Text("Larger tests take longer to prepare.").foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(width: 272)
@@ -157,7 +157,7 @@ struct Dashboard: View {
             }
         } label: {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Write size").foregroundStyle(.secondary).font(.system(size: 12))
+                Text("Test size").foregroundStyle(.secondary).font(.system(size: 12))
                 Text(formatBytes(model.size)).font(.system(size: 15, weight: .semibold))
             }
             .pickerLabel()
@@ -166,7 +166,7 @@ struct Dashboard: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Write size")
+        .accessibilityLabel("Test size")
         .accessibilityValue(formatBytes(model.size))
     }
 
@@ -190,14 +190,13 @@ struct Dashboard: View {
         if model.stopping {
             Text("Stopping…")
         } else if model.running {
-            let readSize = Benchmark.readSize(for: model.size)
             Group {
                 if model.read?.complete == true {
                     Text("Writing \(formatBytes(model.write?.bytes ?? 0)) of \(formatBytes(model.size))")
-                } else if model.preparedBytes < readSize && model.read == nil {
-                    Text("Preparing read test · \(formatBytes(model.preparedBytes)) of \(formatBytes(readSize))")
+                } else if model.preparedBytes < model.size && model.read == nil {
+                    Text("Preparing read test · \(formatBytes(model.preparedBytes)) of \(formatBytes(model.size))")
                 } else {
-                    Text("Reading \(formatBytes(model.read?.bytes ?? 0)) of \(formatBytes(readSize))")
+                    Text("Reading \(formatBytes(model.read?.bytes ?? 0)) of \(formatBytes(model.size))")
                 }
             }
             .monospacedDigit()
@@ -213,7 +212,7 @@ struct Dashboard: View {
         } else if model.stopped {
             Text("Test stopped")
         } else {
-            Text("Reads 64 MB, then writes \(formatBytes(model.size))")
+            Text("Reads \(formatBytes(model.size)), then writes \(formatBytes(model.size))")
         }
     }
 }

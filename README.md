@@ -2,7 +2,7 @@
 
 [Open Drive Speed in your browser](https://carlosguerrero.com/app/drive-speed)
 
-Drive Speed measures sequential read and write throughput on Linux, macOS and in the browser. All three apps prepare a 64 MB temporary file on the selected drive, measure Read first, then measure Write at the selected size. The elapsed time includes preparation. Speed calculations exclude it. Both gauges run from 0 to 4,000 MB/s. Faster readings fill the arc while the number shows the full measured speed.
+Drive Speed measures sequential read and write throughput on Linux, macOS and in the browser. All three apps prepare a temporary file at the selected test size, then measure a full read followed by a full write. A 1 GB test writes 1 GB during preparation, reads 1 GB, then writes 1 GB again. The elapsed time includes preparation. Speed calculations exclude it. Both gauges run from 0 to 4,000 MB/s. Faster readings fill the arc while the number shows the full measured speed.
 
 ## Install on Linux
 
@@ -24,9 +24,9 @@ For the archive, extract it into a new folder and run `./bin/drive-speed` there.
 
 ### Run a test
 
-Choose **Test folder** and select a writable folder on the mounted disk, USB device, SD card or network share. The default is your home folder. Select a write size from 64 MB to 8 GB and click **Start Test**. Click **Stop Test** or press Escape to cancel. Wait for disk activity to finish before ejecting the drive.
+Choose **Test folder** and select a writable folder on the mounted disk, USB device, SD card or network share. The default is your home folder. Select a test size from 64 MB to 8 GB and click **Start Test**. Click **Stop Test** or press Escape to cancel. Wait for disk activity to finish before ejecting the drive.
 
-The worker creates a private temporary file and unlinks it immediately. It requires at least 32 MB of extra free space. It flushes the 64 MB sample before reading and includes the final flush in the write time. It requests direct I/O with `O_DIRECT`. If a filesystem rejects it, the app uses buffered I/O, requests cache eviction before reading and flags the result. Device and network caches can still affect both speeds.
+The worker creates a private temporary file and unlinks it immediately. It requires at least 32 MB of extra free space. It flushes the prepared file before reading and includes the final flush in the write time. It requests direct I/O with `O_DIRECT`. If a filesystem rejects it, the app uses buffered I/O, requests cache eviction before reading and flags the result. Device and network caches can still affect both speeds.
 
 ### Build and test on Linux
 
@@ -75,7 +75,7 @@ To uninstall, quit Drive Speed, move the app-created shortcut to the Trash and r
 
 In Chrome or Edge, choose **Download app** on Windows. On Linux, choose **Download .deb** and then **Download the web app instead**. The installed web app can run offline once its files have been cached. To apply an update, close all Drive Speed tabs and windows and reopen the app.
 
-Select **Choose folder** in desktop Chrome or Edge to test a writable folder on a specific drive. For a quick check, **Browser storage** uses the site's private filesystem on this device. The default web write size is 256 MB. The benchmark runs locally in a worker and does not upload test data.
+Select **Choose folder** in desktop Chrome or Edge to test a writable folder on a specific drive. For a quick check, **Browser storage** uses the site's private filesystem on this device. The default web test size is 256 MB. The benchmark runs locally in a worker and does not upload test data.
 
 Browser and operating system caches can make read speeds higher than physical drive speeds. Browser storage uses a synchronous file handle with a flush when available. Folder tests read the prepared file in chunks and time the subsequent write through stream close. The browser cannot request the same uncached I/O as the native app.
 
@@ -91,15 +91,15 @@ The [personal site](https://github.com/guerrerocarlos/carlosguerrero.com) publis
 
 Build the SwiftUI app on macOS 14 or later using the instructions below.
 
-Open **dist/Drive Speed.app**, select a drive and write size, and click **Start Test**. Press Space to start or stop. If a drive's root directory is protected, use **Choose Folder…** to select a writable folder on it. The startup volume entry uses your home folder.
+Open **dist/Drive Speed.app**, select a drive and test size, and click **Start Test**. Press Space to start or stop. If a drive's root directory is protected, use **Choose Folder…** to select a writable folder on it. The startup volume entry uses your home folder.
 
 ### How it works
 
-- Each run writes and flushes 64 MB for the read test, reads it once, then resets the same temporary file and writes 1 GB by default. The short read sample can be more sensitive to caching than a sustained read. Allow at least 32 MB of extra free space.
+- The default test size is 1 GB. Each run writes and flushes the selected size, reads it once, then resets the same temporary file and writes the same amount again. Allow at least 32 MB of extra free space.
 - The worker transfers up to 4 MiB per operation using a page-aligned random buffer with a different offset in each page. It requests uncached I/O with `F_NOCACHE` and uses `F_FULLFSYNC` or, where unsupported, `fsync`.
 - Each gauge shows the average for its phase, in decimal MB/s. The final write rate includes the flush.
 - The app unlinks the file immediately when supported. Otherwise it retries deletion after closing it. Wait for completion or cancellation before ejecting a drive. A pending system I/O operation can delay cancellation.
-- These results include the filesystem, connection and any controller or server caching. A network share measures the entire path to the server. Use a larger write size and compare multiple runs for more stable write results.
+- These results include the filesystem, connection and any controller or server caching. A network share measures the entire path to the server. Use a larger test size and compare multiple runs for more stable results.
 
 ### Build and test
 

@@ -41,8 +41,6 @@ public enum BenchmarkError: LocalizedError {
 }
 
 public enum Benchmark {
-    public static func readSize(for bytes: Int) -> Int { min(bytes, 64_000_000) }
-
     static func checkSpace(available: Int?, bytes: Int) throws {
         // Leave some headroom even on small removable drives.
         if let available, available < bytes + 32_000_000 {
@@ -92,15 +90,14 @@ public enum Benchmark {
                                 progress: (SpeedSample) -> Void) throws -> BenchmarkResult {
         let cacheBypass = fcntl(fd, F_NOCACHE, 1) == 0
         let start = DispatchTime.now().uptimeNanoseconds
-        let readBytes = readSize(for: bytes)
         // Use real, flushed data on the selected volume. Preparation never feeds a gauge.
-        _ = try transfer(.write, fd: fd, buffer: buffer, blockSize: blockSize, bytes: readBytes) {
+        _ = try transfer(.write, fd: fd, buffer: buffer, blockSize: blockSize, bytes: bytes) {
             preparing($0.bytes)
         }
         try Task.checkCancellation()
         guard lseek(fd, 0, SEEK_SET) == 0 else { throw BenchmarkError.system("Rewinding", errno) }
         let read = try transfer(.read, fd: fd, buffer: buffer, blockSize: blockSize,
-                                bytes: readBytes, progress: progress)
+                                bytes: bytes, progress: progress)
         try Task.checkCancellation()
         guard ftruncate(fd, 0) == 0, lseek(fd, 0, SEEK_SET) == 0 else {
             throw BenchmarkError.system("Resetting the test file", errno)

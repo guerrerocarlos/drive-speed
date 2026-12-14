@@ -54,10 +54,12 @@ async function benchmark(folder, size) {
     const sync = !folder && file.createSyncAccessHandle;
     if (!sync && !file.createWritable) throw new Error("This browser cannot write files. Try desktop Chrome or Edge.");
     const start = performance.now();
-    const readSize = Math.min(size, 64e6);
-    await transfer(file, readSize, block, sync, "prepare");
-    await transfer(file, readSize, block, sync, "read");
+    await transfer(file, size, block, sync, "prepare");
+    await transfer(file, size, block, sync, "read");
     checkStop();
+    // A writable stream stages a replacement alongside the original. Free the
+    // prepared data before timing the write so large tests need only one file.
+    if (!sync) await (await file.createWritable()).close();
     randomize();
     await transfer(file, size, block, sync, "write");
     return (performance.now() - start) / 1000;

@@ -2,8 +2,6 @@
 
 #include <gio/gio.h>
 
-#define READ_BYTES 64000000LL
-
 typedef enum { PREPARE, READ_TEST, WRITE_TEST } Phase;
 typedef struct {
     Phase phase;

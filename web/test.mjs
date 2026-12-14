@@ -62,10 +62,12 @@ async function test(page, url) {
   const version = (await readFile(new URL("../VERSION", import.meta.url), "utf8")).trim();
   assert.equal(await page.locator("#version").innerText(), "v" + version);
   assert.deepEqual(await page.locator(".gauge .caption").allTextContents(), ["Read", "Write"]);
-  async function checkOrder(writeSize) {
+  async function checkOrder(size) {
     const samples = await page.evaluate(() => window.samples.splice(0));
     assert.equal(samples[0].type, "preparing");
-    assert.deepEqual(samples.filter(s => s.final).map(s => [s.phase, s.bytes]), [["read", 64e6], ["write", writeSize]]);
+    assert.ok(samples.every(s => s.size === size));
+    assert.equal(samples.filter(s => s.type === "preparing").at(-1).bytes, size);
+    assert.deepEqual(samples.filter(s => s.final).map(s => [s.phase, s.bytes]), [["read", size], ["write", size]]);
     assert.ok(samples.findIndex(s => s.phase === "write") > samples.findIndex(s => s.phase === "read" && s.final));
   }
   const status = page.locator("#status");
@@ -83,6 +85,7 @@ async function test(page, url) {
   const limits = page.locator(".gauge .limit");
   assert.deepEqual(await limits.allTextContents(), ["4,000", "4,000"]);
   await checkNote(/private storage/);
+  assert.equal(await status.innerText(), "Reads 256 MB, then writes 256 MB");
   await capture("idle");
   await page.selectOption("#size", "64");
   await start.click();
@@ -118,6 +121,7 @@ async function test(page, url) {
   await checkOrder(256e6);
   console.log("Folder stream MB/s", await page.locator(".number").allTextContents());
   await page.selectOption("#size", "1000");
+  assert.equal(await status.innerText(), "Reads 1 GB, then writes 1 GB");
   await start.click();
   await status.filter({ hasText: "Writing" }).waitFor();
   await checkNote(/selected folder/);

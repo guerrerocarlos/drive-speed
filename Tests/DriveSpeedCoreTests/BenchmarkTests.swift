@@ -26,7 +26,7 @@ private func temporaryDirectory() throws -> URL {
     #expect(try Data(contentsOf: original) == Data([1, 2, 3]))
 }
 
-@Test func quickReadPrecedesFullWrite() throws {
+@Test func fullSizeReadPrecedesFullSizeWrite() throws {
     let folder = try temporaryDirectory()
     defer { try? FileManager.default.removeItem(at: folder) }
     var prepared = 0
@@ -36,7 +36,7 @@ private func temporaryDirectory() throws -> URL {
         #expect(!readFinished)
         prepared = count
     }) { sample in
-        #expect(prepared == 64_000_000)
+        #expect(prepared == size)
         if sample.phase == .read {
             #expect(!readFinished)
             readFinished = sample.complete
@@ -44,7 +44,7 @@ private func temporaryDirectory() throws -> URL {
             #expect(readFinished)
         }
     }
-    #expect(result.read.bytes == 64_000_000)
+    #expect(result.read.bytes == size)
     #expect(result.write.bytes == size)
     #expect(result.elapsed >= result.read.seconds + result.write.seconds)
     #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)

@@ -1,6 +1,6 @@
 // Run node revision.mjs after changing the web app.
 const prefix = "drive-speed-";
-const revision = "525e19a56fcc9d290f08cf217d9c1d4c432396f5d040a3c7197cfe2765733e0d";
+const revision = "b0d066e00686db1647d9376a55d46ef441d496748820202eb3e8b6fd38e94ecb";
 const cacheName = prefix + revision;
 const root = "/app/drive-speed";
 const assets = [

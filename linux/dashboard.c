@@ -2,7 +2,7 @@
 #include "gauge.h"
 
 static const struct { const char *label; gint64 bytes; } sizes[] = {
-    {"64 MB", READ_BYTES}, {"256 MB", 256000000}, {"1 GB", 1000000000},
+    {"64 MB", 64000000}, {"256 MB", 256000000}, {"1 GB", 1000000000},
     {"4 GB", 4000000000LL}, {"8 GB", 8000000000LL}
 };
 
@@ -111,7 +111,7 @@ static void reset(GtkWidget *widget, Dashboard *app) {
     if (app->cancel || index < 0) return;
     gauge_set(app->read, 0);
     gauge_set(app->write, 0);
-    g_autofree char *text = g_strdup_printf("Reads 64 MB, then writes %s", sizes[index].label);
+    g_autofree char *text = g_strdup_printf("Reads %s, then writes %s", sizes[index].label, sizes[index].label);
     gtk_label_set_text(GTK_LABEL(app->status), text);
     if (widget == app->folder || !widget) {
         g_autoptr(GFile) file = gtk_file_chooser_get_file(GTK_FILE_CHOOSER(app->folder));
@@ -179,8 +179,8 @@ static void help(GtkButton *button, Dashboard *app) {
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog), "%s",
         "Choose a writable folder on a mounted drive. Press Space or Start Test. "
         "Allow 32 MB of extra free space.\n\n"
-        "Drive Speed prepares a temporary 64 MB file, measures reads, then times "
-        "the selected write size including the final flush. Preparation is excluded "
+        "Drive Speed prepares a temporary file at the selected size, then measures "
+        "a full read and a full write including the final flush. Preparation is excluded "
         "from both speeds. The file is removed automatically.\n\n"
         "The gauges stop at 4,000 MB/s. The numbers show the full averages. "
         "Drive and system caches can affect results.");
@@ -242,7 +242,7 @@ void dashboard_init(Dashboard *app) {
         gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app->size), sizes[i].label);
     gtk_combo_box_set_active(GTK_COMBO_BOX(app->size), 2);
     gtk_widget_set_size_request(app->size, 152, -1);
-    add(fields, field(gtk_label_new("Write size"), app->size), FALSE);
+    add(fields, field(gtk_label_new("Test size"), app->size), FALSE);
     add(box, fields, FALSE);
 
     GtkWidget *gauges = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
