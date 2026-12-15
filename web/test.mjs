@@ -122,11 +122,22 @@ async function test(page, url) {
   console.log("Folder stream MB/s", await page.locator(".number").allTextContents());
   await page.selectOption("#size", "1000");
   assert.equal(await status.innerText(), "Reads 1 GB, then writes 1 GB");
+  // Keep the cancellation fixture within the same storage budget as the full
+  // folder test. Click immediately on write progress, even on fast disks.
+  await page.selectOption("#size", "256");
+  await page.evaluate(() => {
+    const status = document.getElementById("status");
+    const observer = new MutationObserver(() => {
+      if (!status.textContent.startsWith("Writing")) return;
+      observer.disconnect();
+      document.getElementById("run").click();
+    });
+    observer.observe(status, { childList: true });
+  });
   await start.click();
-  await status.filter({ hasText: "Writing" }).waitFor();
+  await status.filter({ hasText: /Test stopped|Test complete/ }).or(page.locator("#status.error")).waitFor();
+  assert.equal(await status.innerText(), "Test stopped");
   await checkNote(/selected folder/);
-  await start.click();
-  await status.filter({ hasText: "Test stopped" }).waitFor();
   assert.deepEqual(await page.evaluate(async () => {
     const root = await navigator.storage.getDirectory();
     return Array.fromAsync((await root.getDirectoryHandle("Test drive")).keys());
