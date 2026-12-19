@@ -16,7 +16,7 @@ private func temporaryDirectory() throws -> URL {
     var samples: [SpeedSample] = []
     let size = 12_000_123
     let result = try Benchmark.run(in: folder, bytes: size) { samples.append($0) }
-    #expect(samples.filter(\.complete).map(\.phase) == [.read, .write])
+    #expect(samples.filter(\.complete).map(\.phase) == [.write, .read])
     for value in [result.write, result.read] {
         #expect(value.bytes == size)
         #expect(value.seconds > 0)
@@ -26,37 +26,33 @@ private func temporaryDirectory() throws -> URL {
     #expect(try Data(contentsOf: original) == Data([1, 2, 3]))
 }
 
-@Test func fullSizeReadPrecedesFullSizeWrite() throws {
+@Test func fullSizeWritePrecedesFullSizeRead() throws {
     let folder = try temporaryDirectory()
     defer { try? FileManager.default.removeItem(at: folder) }
-    var prepared = 0
-    var readFinished = false
+    var writeFinished = false
     let size = 68_000_123
-    let result = try Benchmark.run(in: folder, bytes: size, preparing: { count in
-        #expect(!readFinished)
-        prepared = count
-    }) { sample in
-        #expect(prepared == size)
-        if sample.phase == .read {
-            #expect(!readFinished)
-            readFinished = sample.complete
+    let result = try Benchmark.run(in: folder, bytes: size) { sample in
+        if sample.phase == .write {
+            #expect(!writeFinished)
+            writeFinished = sample.complete
         } else {
-            #expect(readFinished)
+            #expect(writeFinished)
         }
     }
-    #expect(result.read.bytes == size)
     #expect(result.write.bytes == size)
-    #expect(result.elapsed >= result.read.seconds + result.write.seconds)
+    #expect(result.read.bytes == size)
+    #expect(result.elapsed >= result.write.seconds + result.read.seconds)
     #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
 }
 
-@Test func cancelDuringPreparation() async throws {
+@Test func cancellationAfterWriteSkipsRead() async throws {
     let folder = try temporaryDirectory()
     defer { try? FileManager.default.removeItem(at: folder) }
     let task = Task.detached {
-        try Benchmark.run(in: folder, bytes: 8_000_000, preparing: { _ in
-            withUnsafeCurrentTask { $0?.cancel() }
-        }) { _ in Issue.record("Measurement started after cancellation") }
+        try Benchmark.run(in: folder, bytes: 8_000_000) { sample in
+            #expect(sample.phase == .write)
+            if sample.complete { withUnsafeCurrentTask { $0?.cancel() } }
+        }
     }
     await #expect(throws: CancellationError.self) { try await task.value }
     #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)

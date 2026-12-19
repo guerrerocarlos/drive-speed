@@ -61,14 +61,14 @@ async function test(page, url) {
   await page.goto(url);
   const version = (await readFile(new URL("../VERSION", import.meta.url), "utf8")).trim();
   assert.equal(await page.locator("#version").innerText(), "v" + version);
-  assert.deepEqual(await page.locator(".gauge .caption").allTextContents(), ["Read", "Write"]);
+  assert.deepEqual(await page.locator(".gauge .caption").allTextContents(), ["Write", "Read"]);
   async function checkOrder(size) {
     const samples = await page.evaluate(() => window.samples.splice(0));
-    assert.equal(samples[0].type, "preparing");
-    assert.ok(samples.every(s => s.size === size));
-    assert.equal(samples.filter(s => s.type === "preparing").at(-1).bytes, size);
-    assert.deepEqual(samples.filter(s => s.final).map(s => [s.phase, s.bytes]), [["read", size], ["write", size]]);
-    assert.ok(samples.findIndex(s => s.phase === "write") > samples.findIndex(s => s.phase === "read" && s.final));
+    assert.ok(samples.every(s => s.type === "sample" && s.size === size));
+    assert.deepEqual(samples.filter(s => s.final).map(s => [s.phase, s.bytes]), [["write", size], ["read", size]]);
+    const readStart = samples.findIndex(s => s.phase === "read");
+    assert.equal(readStart, samples.findIndex(s => s.phase === "write" && s.final) + 1);
+    assert.ok(samples.slice(readStart).every(s => s.phase === "read"));
   }
   const status = page.locator("#status");
   const start = page.locator("#run");
@@ -85,7 +85,7 @@ async function test(page, url) {
   const limits = page.locator(".gauge .limit");
   assert.deepEqual(await limits.allTextContents(), ["4,000", "4,000"]);
   await checkNote(/private storage/);
-  assert.equal(await status.innerText(), "Reads 256 MB, then writes 256 MB");
+  assert.equal(await status.innerText(), "Writes 256 MB, then reads 256 MB");
   await capture("idle");
   await page.selectOption("#size", "64");
   await start.click();
@@ -121,14 +121,14 @@ async function test(page, url) {
   await checkOrder(256e6);
   console.log("Folder stream MB/s", await page.locator(".number").allTextContents());
   await page.selectOption("#size", "1000");
-  assert.equal(await status.innerText(), "Reads 1 GB, then writes 1 GB");
+  assert.equal(await status.innerText(), "Writes 1 GB, then reads 1 GB");
   // Keep the cancellation fixture within the same storage budget as the full
   // folder test. Click immediately on write progress, even on fast disks.
   await page.selectOption("#size", "256");
   await page.evaluate(() => {
     const status = document.getElementById("status");
     const observer = new MutationObserver(() => {
-      if (!status.textContent.startsWith("Writing")) return;
+      if (!status.textContent.startsWith("Writing ·")) return;
       observer.disconnect();
       document.getElementById("run").click();
     });
@@ -154,7 +154,7 @@ async function test(page, url) {
   await page.evaluate(() => {
     window.Worker = class {
       postMessage() {
-        for (const [phase, speed] of [["read", 2000], ["write", 6400]]) {
+        for (const [phase, speed] of [["write", 2000], ["read", 6400]]) {
           this.onmessage({ data: { type: "sample", phase, speed, bytes: 64e6, size: 64e6 } });
         }
         this.onmessage({ data: { type: "done", elapsed: 1 } });

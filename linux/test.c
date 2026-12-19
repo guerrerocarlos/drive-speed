@@ -4,8 +4,8 @@
 typedef struct {
     GCancellable *cancel;
     gboolean stop;
-    gint64 size, bytes[3];
-    double rates[3];
+    gint64 size, bytes[2];
+    double rates[2];
     Phase phase;
 } Capture;
 
@@ -21,7 +21,7 @@ static void capture(const Sample *s, gpointer data) {
     g_assert_cmpint(s->bytes, <=, s->total);
     c->bytes[s->phase] = s->bytes;
     c->rates[s->phase] = s->speed;
-    if (c->stop && s->phase == WRITE_TEST) g_cancellable_cancel(c->cancel);
+    if (c->stop && s->phase == WRITE_TEST && s->bytes == s->total) g_cancellable_cancel(c->cancel);
 }
 
 int main(void) {
@@ -37,11 +37,12 @@ int main(void) {
     g_assert_true(benchmark(folder, size, cancel, capture, &c, &r, &error));
     g_assert_no_error(error);
     g_assert_cmpint(c.bytes[WRITE_TEST], ==, size);
+    g_assert_cmpint(c.bytes[READ_TEST], ==, size);
     g_assert_cmpfloat(c.rates[READ_TEST], >, 0);
     g_assert_cmpfloat(c.rates[WRITE_TEST], >, 0);
     g_assert_cmpfloat(r.elapsed, >, 0);
-    g_print("Read %.1f MB/s, write %.1f MB/s, %.2f seconds, buffered=%d\n",
-            c.rates[READ_TEST], c.rates[WRITE_TEST], r.elapsed, r.buffered);
+    g_print("Write %.1f MB/s, read %.1f MB/s, %.2f seconds, buffered=%d\n",
+            c.rates[WRITE_TEST], c.rates[READ_TEST], r.elapsed, r.buffered);
 
     g_assert_false(benchmark(existing, size, cancel, capture, &c, &r, &error));
     g_assert_error(error, G_IO_ERROR, G_IO_ERROR_NOT_DIRECTORY);
@@ -52,7 +53,8 @@ int main(void) {
     c = (Capture){.cancel = cancel, .size = size, .stop = TRUE};
     g_assert_false(benchmark(folder, size, cancel, capture, &c, &r, &error));
     g_assert_error(error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
-    g_assert_cmpint(c.bytes[WRITE_TEST], ==, 0);
+    g_assert_cmpint(c.bytes[WRITE_TEST], ==, size);
+    g_assert_cmpint(c.phase, ==, WRITE_TEST);
     g_clear_error(&error);
 
     g_autofree char *contents = NULL;

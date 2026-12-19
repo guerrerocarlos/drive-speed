@@ -50,7 +50,6 @@ public enum Benchmark {
 
     /// Blocking I/O. Run on a background task and deliver only occasional UI updates.
     public static func run(in directory: URL, bytes: Int,
-                           preparing: (Int) -> Void = { _ in },
                            progress: (SpeedSample) -> Void) throws -> BenchmarkResult {
         precondition(bytes > 0)
         try Task.checkCancellation()
@@ -73,7 +72,7 @@ public enum Benchmark {
         let unlinked = unlink(template) == 0
         let result = Result {
             try measure(fd: fd, buffer: buffer, blockSize: blockSize, bytes: bytes,
-                        preparing: preparing, progress: progress)
+                        progress: progress)
         }
         let closeError = close(fd) == 0 ? nil : errno
         // Some shares only allow deletion after the last handle closes.
@@ -86,25 +85,17 @@ public enum Benchmark {
     }
 
     private static func measure(fd: Int32, buffer: UnsafeMutableRawPointer, blockSize: Int,
-                                bytes: Int, preparing: (Int) -> Void,
+                                bytes: Int,
                                 progress: (SpeedSample) -> Void) throws -> BenchmarkResult {
         let cacheBypass = fcntl(fd, F_NOCACHE, 1) == 0
         let start = DispatchTime.now().uptimeNanoseconds
-        // Use real, flushed data on the selected volume. Preparation never feeds a gauge.
-        _ = try transfer(.write, fd: fd, buffer: buffer, blockSize: blockSize, bytes: bytes) {
-            preparing($0.bytes)
-        }
+        let write = try transfer(.write, fd: fd, buffer: buffer, blockSize: blockSize,
+                                 bytes: bytes, progress: progress)
         try Task.checkCancellation()
         guard lseek(fd, 0, SEEK_SET) == 0 else { throw BenchmarkError.system("Rewinding", errno) }
         let read = try transfer(.read, fd: fd, buffer: buffer, blockSize: blockSize,
                                 bytes: bytes, progress: progress)
         try Task.checkCancellation()
-        guard ftruncate(fd, 0) == 0, lseek(fd, 0, SEEK_SET) == 0 else {
-            throw BenchmarkError.system("Resetting the test file", errno)
-        }
-        arc4random_buf(buffer, blockSize)
-        let write = try transfer(.write, fd: fd, buffer: buffer, blockSize: blockSize,
-                                 bytes: bytes, progress: progress)
         let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e9
         return BenchmarkResult(write: write, read: read, cacheBypass: cacheBypass, elapsed: elapsed)
     }

@@ -54,7 +54,7 @@ static gboolean refresh(gpointer data) {
     if (!s.total || g_cancellable_is_cancelled(app->cancel)) return G_SOURCE_CONTINUE;
     gauge_set(app->read, read);
     gauge_set(app->write, write);
-    const char *phases[] = {"Preparing", "Reading", "Writing"};
+    const char *phases[] = {[WRITE_TEST] = "Writing", [READ_TEST] = "Reading"};
     g_autofree char *status = g_strdup_printf("%s  ·  %.0f of %.0f MB",
         phases[s.phase], s.bytes / 1e6, s.total / 1e6);
     gtk_label_set_text(GTK_LABEL(app->status), status);
@@ -111,7 +111,7 @@ static void reset(GtkWidget *widget, Dashboard *app) {
     if (app->cancel || index < 0) return;
     gauge_set(app->read, 0);
     gauge_set(app->write, 0);
-    g_autofree char *text = g_strdup_printf("Reads %s, then writes %s", sizes[index].label, sizes[index].label);
+    g_autofree char *text = g_strdup_printf("Writes %s, then reads %s", sizes[index].label, sizes[index].label);
     gtk_label_set_text(GTK_LABEL(app->status), text);
     if (widget == app->folder || !widget) {
         g_autoptr(GFile) file = gtk_file_chooser_get_file(GTK_FILE_CHOOSER(app->folder));
@@ -148,7 +148,7 @@ static void toggle(GtkWidget *widget, Dashboard *app) {
     app->cancel = g_cancellable_new();
     gtk_widget_grab_focus(app->run);
     controls(app, TRUE);
-    gtk_label_set_text(GTK_LABEL(app->status), "Preparing…");
+    gtk_label_set_text(GTK_LABEL(app->status), "Writing…");
     g_autoptr(GTask) task = g_task_new(NULL, app->cancel, finished, app);
     g_task_set_task_data(task, run, free_run);
     run->timer = g_timeout_add(60, refresh, task);
@@ -179,9 +179,9 @@ static void help(GtkButton *button, Dashboard *app) {
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog), "%s",
         "Choose a writable folder on a mounted drive. Press Space or Start Test. "
         "Allow 32 MB of extra free space.\n\n"
-        "Drive Speed prepares a temporary file at the selected size, then measures "
-        "a full read and a full write including the final flush. Preparation is excluded "
-        "from both speeds. The file is removed automatically.\n\n"
+        "Drive Speed writes a temporary file of the selected size, then reads "
+        "the same file back. Write speed includes the final flush. "
+        "The file is removed automatically.\n\n"
         "The gauges stop at 4,000 MB/s. The numbers show the full averages. "
         "Drive and system caches can affect results.");
     GtkWidget *link = gtk_link_button_new_with_label(
@@ -247,8 +247,8 @@ void dashboard_init(Dashboard *app) {
 
     GtkWidget *gauges = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_box_set_homogeneous(GTK_BOX(gauges), TRUE);
-    add(gauges, app->read = gauge_new(FALSE), TRUE);
     add(gauges, app->write = gauge_new(TRUE), TRUE);
+    add(gauges, app->read = gauge_new(FALSE), TRUE);
     add(box, gauges, TRUE);
 
     app->run = gtk_button_new();

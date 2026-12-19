@@ -16,10 +16,10 @@ static gboolean exercise(gpointer data) {
     g_print("%s\n", status);
     switch (step++) {
         case 0:
-            g_assert_cmpstr(status, ==, "Reads 1 GB, then writes 1 GB");
+            g_assert_cmpstr(status, ==, "Writes 1 GB, then reads 1 GB");
             snapshot(app, "ready.png");
             gtk_combo_box_set_active(GTK_COMBO_BOX(app->size), 0);
-            g_assert_cmpstr(gtk_label_get_text(GTK_LABEL(app->status)), ==, "Reads 64 MB, then writes 64 MB");
+            g_assert_cmpstr(gtk_label_get_text(GTK_LABEL(app->status)), ==, "Writes 64 MB, then reads 64 MB");
             gtk_button_clicked(GTK_BUTTON(app->run));
             g_assert_nonnull(app->cancel);
             g_assert_false(gtk_widget_is_sensitive(app->size));

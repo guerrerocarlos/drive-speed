@@ -59,7 +59,7 @@ function reset() {
   gauges.read(0);
   status.className = "";
   const label = size.selectedOptions[0].textContent;
-  status.textContent = `Reads ${label}, then writes ${label}`;
+  status.textContent = `Writes ${label}, then reads ${label}`;
 }
 
 function controls() {
@@ -76,8 +76,8 @@ function selectFolder(handle) {
   $("name").title = $("name").textContent;
   $("test-note").hidden = !folder && !hasStorage;
   $("test-source").textContent = folder
-    ? "Your browser reads and writes a temporary file in the selected folder."
-    : "Your browser reads and writes a temporary file in this site’s private storage on your device.";
+    ? "Your browser writes and reads back a temporary file in the selected folder."
+    : "Your browser writes and reads back a temporary file in this site’s private storage on your device.";
   clear.hidden = !folder || !hasStorage;
   choose.textContent = folder ? "Change folder" : "Choose folder";
   reset();
@@ -107,10 +107,10 @@ function finish(message, state) {
 }
 
 function handleMessage({ data }) {
-  if (data.type === "preparing" || data.type === "sample") {
-    if (data.type === "sample") gauges[data.phase](data.speed);
+  if (data.type === "sample") {
+    gauges[data.phase](data.speed);
     if (!run.disabled) {
-      const verb = data.type === "preparing" ? "Preparing read test" : data.phase === "read" ? "Reading" : "Writing";
+      const verb = data.phase === "write" ? "Writing" : "Reading";
       status.textContent = verb + " · " + Math.floor(data.bytes / 1e6) + " of " + data.size / 1e6 + " MB";
     }
   } else if (data.type === "done") {
@@ -130,7 +130,7 @@ run.onclick = () => {
     return;
   }
   reset();
-  status.textContent = "Preparing read test…";
+  status.textContent = "Writing…";
   try {
     worker = new Worker("worker.js");
     worker.onmessage = handleMessage;

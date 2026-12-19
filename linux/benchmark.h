@@ -2,7 +2,7 @@
 
 #include <gio/gio.h>
 
-typedef enum { PREPARE, READ_TEST, WRITE_TEST } Phase;
+typedef enum { WRITE_TEST, READ_TEST } Phase;
 typedef struct {
     Phase phase;
     gint64 bytes, total;

@@ -23,7 +23,7 @@ static gboolean transfer(int fd, guint8 *buffer, Sample sample, GCancellable *ca
     while (sample.bytes < sample.total) {
         if (g_cancellable_set_error_if_cancelled(cancel, error)) return FALSE;
         size_t length = MIN(sample.total - sample.bytes, BLOCK);
-        if (sample.phase != READ_TEST) {
+        if (sample.phase == WRITE_TEST) {
             // Vary every page between blocks without timing random generation.
             for (size_t i = 0; i + sizeof(gint64) <= length; i += 4096) {
                 gint64 offset = sample.bytes + i;
@@ -52,7 +52,7 @@ static gboolean transfer(int fd, guint8 *buffer, Sample sample, GCancellable *ca
         }
         sample.bytes += n;
         gboolean done = sample.bytes == sample.total;
-        if (done && sample.phase != READ_TEST) {
+        if (done && sample.phase == WRITE_TEST) {
             while (fsync(fd) < 0) {
                 if (errno != EINTR) return io_error(error, "Flushing data");
             }
@@ -108,7 +108,7 @@ gboolean benchmark(const char *folder, gint64 size, GCancellable *cancel,
 #else
     result->buffered = TRUE;
 #endif
-    if (!transfer(fd, buffer, (Sample){.phase = PREPARE, .total = size},
+    if (!transfer(fd, buffer, (Sample){.phase = WRITE_TEST, .total = size},
                   cancel, report, data, result, error)) goto cleanup;
 #ifdef __linux__
     if (result->buffered) posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
@@ -117,13 +117,7 @@ gboolean benchmark(const char *folder, gint64 size, GCancellable *cancel,
         io_error(error, "Rewinding test file");
         goto cleanup;
     }
-    if (!transfer(fd, buffer, (Sample){.phase = READ_TEST, .total = size},
-                  cancel, report, data, result, error)) goto cleanup;
-    if (ftruncate(fd, 0) < 0 || lseek(fd, 0, SEEK_SET) < 0) {
-        io_error(error, "Resetting test file");
-        goto cleanup;
-    }
-    ok = transfer(fd, buffer, (Sample){.phase = WRITE_TEST, .total = size},
+    ok = transfer(fd, buffer, (Sample){.phase = READ_TEST, .total = size},
                   cancel, report, data, result, error);
 cleanup:
     free(buffer);

@@ -43,7 +43,7 @@
           <a href="https://github.com/guerrerocarlos/drive-speed/releases/latest">Release notes and checksums ↗</a>
         </div>
       </div>
-      <span id="version">v1.2.2</span>
+      <span id="version">v1.2.3</span>
     </header>
     <section aria-label="Speed test">
       <div class="settings">
@@ -67,14 +67,14 @@
       </div>
       <p id="support" hidden></p>
       <div class="gauges">
-        <div id="read" class="gauge"></div>
         <div id="write" class="gauge"></div>
+        <div id="read" class="gauge"></div>
       </div>
       <button id="run" aria-describedby="test-note" disabled>
         <svg viewBox="0 0 24 24"><path d="M6 4 19 12 6 20Z"/></svg>
         <span>Start test</span>
       </button>
-      <div id="status" role="status">Reads 256 MB, then writes 256 MB</div>
+      <div id="status" role="status">Writes 256 MB, then reads 256 MB</div>
       <p id="test-note" hidden>
         <span id="test-source"></span>
         If the file is cached in RAM, reads can be faster than your drive’s rated speed.
@@ -90,9 +90,9 @@
     <form method="dialog"><button aria-label="Close">×</button></form>
     <h2 id="help-title">How it works</h2>
     <p><b>Choose a location.</b> Browser storage tests this site's private storage. To test a specific drive, use Chrome or Edge on desktop and choose a writable folder on that drive. An empty folder is ideal.</p>
-    <p><b>Start the test.</b> Drive Speed prepares a temporary file at the selected size, then measures a full read and a full write of that size. Larger tests take longer to prepare. The app excludes preparation from both speeds and removes the file afterward. No file contents are uploaded. Leave this tab open until the test finishes or stops.</p>
+    <p><b>Start the test.</b> Drive Speed writes a temporary file of the selected size, then reads the same file back. It measures each step separately and removes the file afterward. No file contents are uploaded. Leave this tab open until the test finishes or stops.</p>
     <p><b>Read the gauges.</b> Both gauges run from 0 to 4,000 MB/s. The numbers show the full average speed even above 4,000 MB/s.</p>
-    <p><b>Why can reads look so fast?</b> The test reads the file immediately after creating it. Your browser or operating system may still have a copy in RAM. The numbers measure file operations through the browser, which can’t tell us how much data came from RAM or the drive.</p>
+    <p><b>Why can reads look so fast?</b> The test reads the file immediately after writing it. Your browser or operating system may still have a copy in RAM. The numbers measure file operations through the browser, which can’t tell us how much data came from RAM or the drive.</p>
     <p>If the tab closes unexpectedly, look for a file named <code>drive-speed-….tmp</code> in the chosen folder.</p>
   </dialog>
   <dialog id="brew" aria-labelledby="brew-title">

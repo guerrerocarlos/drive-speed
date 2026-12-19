@@ -16,8 +16,8 @@ struct Dashboard: View {
             .disabled(model.running)
             .padding(.horizontal, 30)
             HStack(spacing: 68) {
-                SpeedGauge(writing: false, speed: model.read?.megabytesPerSecond)
                 SpeedGauge(writing: true, speed: model.write?.megabytesPerSecond)
+                SpeedGauge(writing: false, speed: model.read?.megabytesPerSecond)
             }
             .padding(.top, 37)
             action
@@ -103,9 +103,9 @@ struct Dashboard: View {
         .popover(isPresented: $info, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Sequential speed test").font(.headline)
-                Text("Drive Speed prepares a temporary file at the selected size, then measures a full read and a full write of that size. Preparation is excluded from both speeds. The file is removed automatically.")
+                Text("Drive Speed writes a temporary file of the selected size, then reads the same file back. It measures each step separately and removes the file automatically.")
                 Text("Both gauges run from 0 to 4,000 MB/s. The numbers show the full average speed even above 4,000 MB/s. Drive and network caches can affect speeds.")
-                Text("Larger tests take longer to prepare.").foregroundStyle(.secondary)
+                Text("Write speed includes the time to flush the file.").foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(width: 272)
@@ -191,12 +191,10 @@ struct Dashboard: View {
             Text("Stopping…")
         } else if model.running {
             Group {
-                if model.read?.complete == true {
-                    Text("Writing \(formatBytes(model.write?.bytes ?? 0)) of \(formatBytes(model.size))")
-                } else if model.preparedBytes < model.size && model.read == nil {
-                    Text("Preparing read test · \(formatBytes(model.preparedBytes)) of \(formatBytes(model.size))")
-                } else {
+                if model.write?.complete == true {
                     Text("Reading \(formatBytes(model.read?.bytes ?? 0)) of \(formatBytes(model.size))")
+                } else {
+                    Text("Writing \(formatBytes(model.write?.bytes ?? 0)) of \(formatBytes(model.size))")
                 }
             }
             .monospacedDigit()
@@ -212,7 +210,7 @@ struct Dashboard: View {
         } else if model.stopped {
             Text("Test stopped")
         } else {
-            Text("Reads \(formatBytes(model.size)), then writes \(formatBytes(model.size))")
+            Text("Writes \(formatBytes(model.size)), then reads \(formatBytes(model.size))")
         }
     }
 }

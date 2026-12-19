@@ -42,26 +42,17 @@ async function benchmark(folder, size) {
     if (error.name !== "NotFoundError") throw error;
   }
   const block = new Uint8Array(4 * 1024 * 1024);
-  function randomize() {
-    for (let i = 0; i < block.length; i += 65536) {
-      crypto.getRandomValues(block.subarray(i, i + 65536));
-    }
+  for (let i = 0; i < block.length; i += 65536) {
+    crypto.getRandomValues(block.subarray(i, i + 65536));
   }
-  randomize();
   checkStop();
   const file = await directory.getFileHandle(filename, { create: true });
   try {
     const sync = !folder && file.createSyncAccessHandle;
     if (!sync && !file.createWritable) throw new Error("This browser cannot write files. Try desktop Chrome or Edge.");
     const start = performance.now();
-    await transfer(file, size, block, sync, "prepare");
-    await transfer(file, size, block, sync, "read");
-    checkStop();
-    // A writable stream stages a replacement alongside the original. Free the
-    // prepared data before timing the write so large tests need only one file.
-    if (!sync) await (await file.createWritable()).close();
-    randomize();
     await transfer(file, size, block, sync, "write");
+    await transfer(file, size, block, sync, "read");
     return (performance.now() - start) / 1000;
   } finally {
     try {
@@ -74,7 +65,7 @@ async function benchmark(folder, size) {
 
 async function transfer(file, size, block, sync, phase) {
   checkStop();
-  const writing = phase !== "read";
+  const writing = phase === "write";
   const access = sync ? await file.createSyncAccessHandle() : null;
   const stream = !sync && writing ? await file.createWritable() : null;
   const snapshot = !sync && !writing ? await file.getFile() : null;
@@ -87,11 +78,7 @@ async function transfer(file, size, block, sync, phase) {
   function report(final) {
     last = performance.now();
     const ms = Math.max(0.01, last - start);
-    if (phase === "prepare") {
-      postMessage({ type: "preparing", bytes, size });
-    } else {
-      postMessage({ type: "sample", phase, bytes, size, speed: bytes / ms / 1000, final });
-    }
+    postMessage({ type: "sample", phase, bytes, size, speed: bytes / ms / 1000, final });
   }
 
   try {
