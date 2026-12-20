@@ -115,4 +115,12 @@ The build script generates the icon and ad hoc signs the app for local use. The 
 
 ## Releases
 
-Bump `VERSION` (major.minor.patch), run `node web/revision.mjs` to stamp the web version and cache, and push to main to trigger [Release Drive Speed](.github/workflows/release.yml). The workflow runs Swift, Linux and browser tests, builds the Apple Silicon disk image and Homebrew archive plus Linux packages for x86-64 and ARM64, and publishes a [GitHub release](https://github.com/guerrerocarlos/drive-speed/releases/latest) with a changelog and SHA-256 checksums. The [shared tap](https://github.com/guerrerocarlos/homebrew-tap) checks new releases twice an hour and tests package changes on a clean Mac runner before publishing. Use the manual workflow to retry an unpublished version. Existing tags are skipped. For local packaging, run `./build.sh && Scripts/package-macos.sh`.
+Bump `VERSION` (major.minor.patch), run `node web/revision.mjs` to stamp the web version and cache, and push to main to trigger [Release Drive Speed](.github/workflows/release.yml). The workflow runs Swift, Linux and browser tests, builds the Apple Silicon disk image and Homebrew archive plus Linux packages for x86-64 and ARM64, and publishes a [GitHub release](https://github.com/guerrerocarlos/drive-speed/releases/latest) with a changelog and SHA-256 checksums. Use the manual workflow to retry an unpublished version. Existing tags are skipped. For local packaging, run `./build.sh && Scripts/package-macos.sh`.
+
+As soon as the release and its assets are public, start the shared tap update. It verifies the checksums and tests the formula and shortcut on a clean Mac before publishing.
+
+```sh
+gh workflow run releases.yml --repo guerrerocarlos/homebrew-tap -f project=drive-speed
+```
+
+Wait for the [tap workflow](https://github.com/guerrerocarlos/homebrew-tap/actions/workflows/releases.yml) to succeed. Before marking any release complete, confirm the version in [Formula/drive-speed.rb](https://github.com/guerrerocarlos/homebrew-tap/blob/main/Formula/drive-speed.rb) and [Casks/drive-speed-app.rb](https://github.com/guerrerocarlos/homebrew-tap/blob/main/Casks/drive-speed-app.rb) matches the latest stable GitHub release. If the update fails, fix the cause and rerun it.
